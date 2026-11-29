@@ -187,9 +187,7 @@
     <div class="card" id="tabContent"></div>
   </div>
 
-  <div class="footer">
-    EduFlow — بوابة الطالب الإلكترونية الرسمية | بإشراف: الدكتور عمّار القواقنة
-  </div>
+  <div class="footer" style="line-height:1.85; padding:14px 10px;"><div><b>EduFlow | Integrated School ERP System</b></div><div>برمجة وإشراف: الدكتور عمّار القواقنة | Programmed &amp; Supervised by: Dr. Ammar Al-Qwaqneh</div><div dir="ltr">© 2026 Copyright. All Rights Reserved</div></div>
 </div>
 
 <script>
@@ -383,12 +381,17 @@ function openDashboard(data) {
   document.getElementById("portalSection").classList.remove("hidden");
   document.getElementById("btnLogout").classList.remove("hidden");
   if (cfg.allow_student_print) document.getElementById("btnPrint").classList.remove("hidden");
+  const thmBtn = document.getElementById("btnTheme");
+  if (thmBtn) { if (cfg.allow_theme_toggle === false) thmBtn.classList.add("hidden"); else thmBtn.classList.remove("hidden"); }
+  const kpiWrap = document.getElementById("kpiGrid");
+  if (kpiWrap) { if (cfg.show_quick_kpis === false) kpiWrap.classList.add("hidden"); else kpiWrap.classList.remove("hidden"); }
 
   const ann = (cfg.announcement || "").trim();
   const annEl = document.getElementById("announcementBox");
   if (ann) { annEl.innerHTML = `📢 <b>إعلان من إدارة المدرسة:</b> ${escHtml(ann)}`; annEl.classList.remove("hidden"); }
   else { annEl.classList.add("hidden"); }
 
+  const hrBadgeHtml = (cfg.show_homeroom_teacher !== false && stu.homeroom_teacher) ? `<span class="pill" style="background:var(--ok-bg,#dcfce7);color:var(--ok-tx,#166534);margin:2px;">👨‍🏫 مربي الصف: أ. ${escHtml(stu.homeroom_teacher)}</span>` : "";
   const phonesClean = (stu.phones || "").split(/\r?\n/).filter(x => x.trim()).map(x => `<span class="pill" style="background:var(--sub-bg);color:var(--sub-tx);margin:2px;">📱 ${escHtml(x.trim())}</span>`).join(" ");
   document.getElementById("stuHeroCard").innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -398,7 +401,7 @@ function openDashboard(data) {
           الصف والشعبة: <b style="color:var(--accent);">${escHtml(stu.grade)} / ${escHtml(stu.section)}</b> &nbsp;|&nbsp;
           الرقم الوطني: <b dir="ltr">${escHtml(stu.national_id)}</b>
         </div>
-        ${phonesClean ? `<div style="margin-top:6px;">${phonesClean}</div>` : ""}
+        ${phonesClean ? `<div style="margin-top:6px;">${hrBadgeHtml} ${phonesClean}</div>` : ""}
       </div>
       <div style="font-size:13px; font-weight:800; color:var(--ok-tx); background:var(--ok-bg); padding:6px 12px; border-radius:10px;">
         🔒 حساب شخصي محمي بـ 4 أرقام
