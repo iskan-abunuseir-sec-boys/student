@@ -2,116 +2,95 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>بوابة الطالب الإلكترونية — مدرسة إسكان أبو نصير الثانوية للبنين</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #f1f5f9;
-    --card: #ffffff;
-    --text: #0f172a;
-    --muted: #475569;
-    --primary: #1e3a8a;
-    --primary2: #2563eb;
-    --accent: #b45309;
-    --border: #cbd5e1;
-    --ok-bg: #dcfce7; --ok-tx: #166534;
-    --warn-bg: #fef9c3; --warn-tx: #854d0e;
-    --err-bg: #fee2e2; --err-tx: #991b1b;
-    --sub-bg: #e0f2fe; --sub-tx: #0369a1;
-  }
-  body.dark {
-    --bg: #020617;
-    --card: #0f172a;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --primary: #38bdf8;
-    --primary2: #0284c7;
-    --accent: #facc15;
-    --border: #334155;
-    --ok-bg: #052e16; --ok-tx: #86efac;
-    --warn-bg: #422006; --warn-tx: #fde047;
-    --err-bg: #450a0a; --err-tx: #fca5a5;
-    --sub-bg: #082f49; --sub-tx: #7dd3fc;
-  }
-  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
-  body {
-    margin: 0; padding: 0; background: var(--bg); color: var(--text);
-    min-height: 100vh; direction: rtl; transition: background 0.2s, color 0.2s;
-  }
-  .wrap { max-width: 1020px; margin: 0 auto; padding: 14px; }
-  .topbar {
-    background: var(--card); border: 2px solid var(--primary); border-radius: 18px;
-    padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;
-    gap: 12px; flex-wrap: wrap; box-shadow: 0 6px 20px rgba(0,0,0,0.06); margin-bottom: 14px;
-  }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .brand img { width: 58px; height: 58px; border-radius: 50%; object-fit: contain; border: 2px solid var(--primary); background: #fff; padding: 2px; }
-  .brand-txt h1 { margin: 0; font-size: 19px; font-weight: 900; color: var(--primary); }
-  .brand-txt p { margin: 2px 0 0; font-size: 13px; font-weight: 700; color: var(--muted); }
-  .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .btn {
-    border: 2px solid var(--primary); background: var(--primary); color: #fff;
-    padding: 9px 16px; border-radius: 12px; font-size: 15px; font-weight: 900;
-    cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px; justify-content: center;
-  }
-  body.dark .btn { color: #020617; }
-  .btn:hover { opacity: 0.92; transform: translateY(-1px); }
-  .btn-outline { background: transparent; color: var(--text); border-color: var(--border); }
-  body.dark .btn-outline { color: var(--text); }
-  .btn-danger { background: #dc2626; border-color: #dc2626; color: #fff !important; }
-  .btn-full { width: 100%; padding: 12px; font-size: 16.5px; }
-  .card {
-    background: var(--card); border: 2px solid var(--border); border-radius: 18px;
-    padding: 20px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.04);
-  }
-  .login-box { max-width: 470px; margin: 26px auto; }
-  .login-title { text-align: center; font-size: 21px; font-weight: 900; color: var(--primary); margin: 0 0 6px; }
-  .login-sub { text-align: center; font-size: 14px; font-weight: 700; color: var(--muted); margin: 0 0 18px; line-height: 1.6; }
-  label { display: block; font-size: 14.5px; font-weight: 900; margin: 10px 0 5px; }
-  input, select {
-    width: 100%; padding: 11px 14px; border-radius: 12px; border: 2px solid var(--border);
-    background: var(--bg); color: var(--text); font-size: 16px; font-weight: 800; outline: none;
-  }
-  input:focus, select:focus { border-color: var(--primary); }
-  .bdate-grid { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr; gap: 8px; }
-  .pin-input { text-align: center; letter-spacing: 12px; font-size: 24px; font-weight: 900; direction: ltr; }
-  .alert {
-    padding: 12px 14px; border-radius: 12px; font-size: 14.5px; font-weight: 800;
-    margin: 10px 0; line-height: 1.6; border: 2px solid transparent;
-  }
-  .alert-err { background: var(--err-bg); color: var(--err-tx); border-color: #dc2626; }
-  .alert-ok  { background: var(--ok-bg); color: var(--ok-tx); border-color: #16a34a; }
-  .alert-warn{ background: var(--warn-bg); color: var(--warn-tx); border-color: #d97706; }
-  .alert-info{ background: var(--sub-bg); color: var(--sub-tx); border-color: #0284c7; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
-  .kpi {
-    background: var(--card); border: 2px solid var(--border); border-radius: 14px;
-    padding: 12px; text-align: center;
-  }
-  .kpi .kt { font-size: 13.5px; font-weight: 800; color: var(--muted); }
-  .kpi .kv { font-size: 26px; font-weight: 900; color: var(--primary); margin-top: 3px; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  .tab-btn {
-    flex: 1 1 135px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--border);
-    background: var(--card); color: var(--text); font-size: 14.5px; font-weight: 900; cursor: pointer;
-  }
-  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  body.dark .tab-btn.active { color: #020617; }
-  .tbl-wrap { overflow-x: auto; border: 2px solid var(--border); border-radius: 12px; }
-  table { width: 100%; border-collapse: collapse; text-align: center; min-width: 520px; }
-  th { background: #1e3a8a; color: #fff; padding: 10px 8px; font-size: 14px; font-weight: 900; border: 1px solid #334155; white-space: nowrap; }
-  td { padding: 9px 8px; font-size: 14px; font-weight: 800; border: 1px solid var(--border); }
-  tr:nth-child(even) td { background: rgba(148,163,184,0.08); }
-  .cell-swap { background: var(--warn-bg) !important; color: var(--warn-tx) !important; border: 2px solid #b45309 !important; }
-  .cell-sub  { background: var(--sub-bg) !important; color: var(--sub-tx) !important; border: 2px solid #0284c7 !important; }
-  .cell-dism { background: var(--err-bg) !important; color: var(--err-tx) !important; border: 2px dashed #dc2626 !important; }
-  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 900; }
-  .hidden { display: none !important; }
-  .footer { text-align: center; font-size: 12.5px; font-weight: 800; color: var(--muted); padding: 16px 8px; }
-  @media print { .no-print { display: none !important; } .card { border: 1px solid #000; box-shadow: none; } }
+:root{
+  --bg:#f1f5f9;--card:#ffffff;--txt:#0f172a;--muted:#475569;
+  --primary:#1e3a8a;--accent:#b45309;--bdr:#cbd5e1;--inp:#ffffff;--row-alt:#f8fafc;
+  --ok-bg:#dcfce7;--ok-tx:#166534;--warn-bg:#fef9c3;--warn-tx:#854d0e;
+  --err-bg:#fee2e2;--err-tx:#991b1b;--sub-bg:#dbeafe;--sub-tx:#1e3a8a;
+}
+body.dark{
+  --bg:#0b1120;--card:#111827;--txt:#f8fafc;--muted:#94a3b8;
+  --primary:#38bdf8;--accent:#facc15;--bdr:#334155;--inp:#0f172a;--row-alt:#1e293b;
+  --ok-bg:rgba(21,128,61,.20);--ok-tx:#86efac;--warn-bg:rgba(180,83,9,.22);--warn-tx:#fde047;
+  --err-bg:rgba(185,28,28,.22);--err-tx:#fca5a5;--sub-bg:rgba(30,58,138,.45);--sub-tx:#bae6fd;
+}
+*{box-sizing:border-box;font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;}
+body{margin:0;padding:16px 12px;background:var(--bg);color:var(--txt);direction:rtl;line-height:1.55;}
+.wrap{max-width:1060px;margin:0 auto;}
+.topbar{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+  background:var(--card);border:2px solid var(--primary);border-radius:18px;padding:14px 20px;margin-bottom:18px;
+  box-shadow:0 4px 18px rgba(0,0,0,0.08);
+}
+.brand{display:flex;align-items:center;gap:14px;}
+.brand img{height:54px;width:54px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);}
+.brand-txt h1{margin:0;font-size:20px;font-weight:800;color:var(--primary);}
+.brand-txt p{margin:2px 0 0;font-size:13px;color:var(--muted);font-weight:700;}
+.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.card{
+  background:var(--card);border:1.8px solid var(--bdr);border-radius:18px;padding:20px 22px;margin-bottom:14px;
+  box-shadow:0 6px 22px rgba(0,0,0,0.06);
+}
+.login-box{max-width:440px;margin:34px auto;padding:28px 26px;border:2px solid var(--primary);}
+.login-title{margin:0 0 18px;text-align:center;color:var(--primary);font-size:23px;font-weight:900;}
+label{display:block;font-weight:800;font-size:15px;margin:12px 0 6px;color:var(--txt);}
+input,select{
+  width:100%;padding:11px 14px;border:2px solid var(--bdr);border-radius:12px;
+  background:var(--inp);color:var(--txt);font-size:16px;font-weight:700;outline:none;transition:border-color .15s;
+}
+input:focus,select:focus{border-color:var(--primary);}
+.pin-input{text-align:center;letter-spacing:8px;font-size:22px;font-weight:900;direction:ltr;}
+.bdate-grid{display:grid;grid-template-columns:1fr 1.2fr 1.1fr;gap:8px;}
+.btn{
+  border:2px solid transparent;border-radius:12px;padding:11px 18px;font-size:15.5px;font-weight:800;
+  cursor:pointer;background:var(--primary);color:#fff;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+body.dark .btn{color:#0b1120;}
+.btn:hover{opacity:.92;transform:translateY(-1px);}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.btn-full{width:100%;margin-top:12px;min-height:48px;font-size:16.5px;}
+.btn-outline{background:transparent;color:var(--txt) !important;border:2px solid var(--bdr);}
+.btn-outline:hover{border-color:var(--primary);}
+.btn-danger{background:#dc2626;color:#fff !important;}
+.btn-sm{padding:8px 14px;font-size:14px;}
+.hidden{display:none !important;}
+.alert{padding:11px 14px;border-radius:12px;font-weight:800;font-size:14.5px;margin:10px 0;border:2px solid transparent;}
+.alert-ok{background:var(--ok-bg);color:var(--ok-tx);border-color:var(--ok-tx);}
+.alert-warn{background:var(--warn-bg);color:var(--warn-tx);border-color:var(--warn-tx);}
+.alert-err{background:var(--err-bg);color:var(--err-tx);border-color:var(--err-tx);}
+.alert-info{background:var(--sub-bg);color:var(--sub-tx);border-color:var(--primary);}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:13.5px;font-weight:800;}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;}
+.kpi{background:var(--card);border:2px solid var(--bdr);border-radius:16px;padding:14px 12px;text-align:center;}
+.kpi .kt{font-size:14px;font-weight:800;color:var(--muted);}
+.kpi .kv{font-size:26px;font-weight:900;color:var(--primary);margin-top:4px;font-variant-numeric:tabular-nums;}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-bottom:14px;}
+.tab-btn{
+  padding:13px 14px;border:2px solid var(--bdr);border-radius:14px;background:var(--card);color:var(--txt);
+  font-size:15.5px;font-weight:800;cursor:pointer;transition:.15s;text-align:center;
+}
+.tab-btn:hover{border-color:var(--primary);}
+.tab-btn.active{background:var(--primary);color:#fff;border-color:var(--accent);}
+body.dark .tab-btn.active{color:#0b1120;}
+.tbl-wrap{overflow-x:auto;border:2px solid var(--bdr);border-radius:14px;margin-top:10px;}
+table{width:100%;border-collapse:collapse;text-align:center;}
+th{background:#1e3a8a;color:#fff;padding:11px 8px;font-size:14.5px;font-weight:800;white-space:nowrap;}
+td{padding:9px 8px;border-bottom:1px solid var(--bdr);font-size:14.5px;font-weight:700;vertical-align:middle;}
+tbody tr:nth-child(even) td{background:var(--row-alt);}
+.footer{text-align:center;color:var(--muted);font-size:13px;font-weight:700;margin-top:20px;padding:14px 10px;border-top:1.5px solid var(--bdr);line-height:1.85;}
+@media(max-width:640px){.login-box{margin:18px auto;padding:22px 18px;}.bdate-grid{grid-template-columns:1fr 1fr 1fr;}}
+@media print{.no-print{display:none !important;}body{background:#fff;color:#000;}.card{box-shadow:none;border:1px solid #000;}}
+@media (forced-colors: active){
+  .btn,.tab-btn,.card,.topbar,.kpi,input,select{border:2px solid ButtonText !important;}
+}
 </style>
 </head>
-<body>
+<body class="dark">
 <div class="wrap">
   <div class="topbar">
     <div class="brand">
@@ -122,63 +101,49 @@
       </div>
     </div>
     <div class="top-actions no-print">
-      <button class="btn btn-outline" onclick="toggleTheme()" id="btnTheme">🌙 الوضع الداكن</button>
-      <button class="btn btn-outline hidden" onclick="window.print()" id="btnPrint">🖨️ طباعة</button>
-      <button class="btn btn-danger hidden" onclick="logoutPortal()" id="btnLogout">🚪 خروج</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="toggleTheme()" id="btnTheme">☀️ الوضع الفاتح</button>
+      <button type="button" class="btn btn-outline btn-sm hidden" onclick="window.print()" id="btnPrint">🖨️ طباعة</button>
+      <button type="button" class="btn btn-danger btn-sm hidden" onclick="logoutPortal()" id="btnLogout">🚪 خروج</button>
     </div>
   </div>
 
-  <!-- شاشة الدخول (خطوتان: الرقم الوطني -> التفعيل الأولي بـ 4 أرقام أو الدخول بـ 4 أرقام) -->
+  <!-- شاشة الدخول -->
   <div id="authSection" class="card login-box">
-    <h2 class="login-title">🎓 الدخول إلى بوابة الطالب</h2>
-    <p class="login-sub">سجل الطالب الشخصي المحمي والمرتبط مباشرةً بنظام المدرسة (EduFlow)</p>
+    <h2 class="login-title">🎓 بوابة الطالب الإلكترونية</h2>
     <div id="authMsg"></div>
 
-    <!-- الخطوة 1: الرقم الوطني -->
     <div id="stepNid">
-      <label for="inNid">🆔 الرقم الوطني للطالب (10 أرقام):</label>
-      <input id="inNid" type="tel" inputmode="numeric" maxlength="12" placeholder="مثال: 2009123456" autocomplete="off">
-      <div style="height:12px"></div>
-      <button class="btn btn-full" id="btnCheckNid" onclick="checkAccount()">متابعة الدخول ⬅️</button>
+      <label for="inNid">🆔 الرقم الوطني للطالب:</label>
+      <input id="inNid" type="tel" inputmode="numeric" maxlength="12" placeholder="أدخل الرقم الوطني (10 أرقام)..." autocomplete="off">
+      <button type="button" class="btn btn-full" id="btnCheckNid" onclick="checkAccount()">متابعة الدخول ⬅️</button>
     </div>
 
-    <!-- الخطوة 2أ: التفعيل الأولي الإجباري (تاريخ الميلاد + إنشاء كلمة مرور 4 أرقام) -->
     <div id="stepActivate" class="hidden">
       <div class="alert alert-info" id="actWelcome"></div>
-      <label>🎂 تاريخ ميلاد الطالب (للتحقق الأولي لمرة واحدة فقط):</label>
+      <label>🎂 تاريخ الميلاد:</label>
       <div class="bdate-grid">
         <select id="bdDay"></select>
         <select id="bdMonth"></select>
         <select id="bdYear"></select>
       </div>
-      <label for="inNewPin">🔐 أنشئ كلمة مرور خاصة بك (4 أرقام فقط):</label>
+      <label for="inNewPin">🔐 أنشئ كلمة مرور (4 أرقام):</label>
       <input id="inNewPin" class="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="new-password">
-      <label for="inNewPin2">🔁 أعد كتابة كلمة المرور للتأكيد (4 أرقام):</label>
+      <label for="inNewPin2">🔁 تأكيد كلمة المرور (4 أرقام):</label>
       <input id="inNewPin2" class="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="new-password">
-      <div class="alert alert-warn" style="font-size:13px;">
-        ⚠️ احفظ كلمة المرور المكونة من 4 أرقام جيداً؛ بعد إنشائها لن يتمكن أي شخص من الدخول لحسابك حتى لو عرف رقمك الوطني وتاريخ ميلادك.
-      </div>
-      <button class="btn btn-full" id="btnActivate" onclick="activatePin()">✅ تفعيل الحساب والدخول</button>
-      <div style="height:8px"></div>
-      <button class="btn btn-outline btn-full" onclick="backToNid()">↩️ تغيير الرقم الوطني</button>
+      <button type="button" class="btn btn-full" id="btnActivate" onclick="activatePin()">✅ تفعيل الحساب والدخول</button>
+      <button type="button" class="btn btn-outline btn-full" onclick="backToNid()">↩️ رجوع</button>
     </div>
 
-    <!-- الخطوة 2ب: الدخول اللاحق بكلمة المرور الخاصة (4 أرقام فقط) -->
     <div id="stepPin" class="hidden">
       <div class="alert alert-ok" id="pinWelcome"></div>
-      <label for="inPin">🔑 أدخل كلمة المرور الخاصة بك (4 أرقام):</label>
+      <label for="inPin">🔑 أدخل كلمة المرور (4 أرقام):</label>
       <input id="inPin" class="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="current-password">
-      <div style="height:12px"></div>
-      <button class="btn btn-full" id="btnLoginPin" onclick="loginWithPin()">🔓 دخول إلى صفحتي</button>
-      <div style="height:8px"></div>
-      <button class="btn btn-outline btn-full" onclick="backToNid()">↩️ تغيير الرقم الوطني</button>
-      <p style="text-align:center; font-size:13px; color:var(--muted); margin-top:12px; font-weight:800;">
-        نسيت كلمة المرور؟ يرجى مراجعة إدارة المدرسة لإعادة تعيينها.
-      </p>
+      <button type="button" class="btn btn-full" id="btnLoginPin" onclick="loginWithPin()">🔓 دخول البوابة</button>
+      <button type="button" class="btn btn-outline btn-full" onclick="backToNid()">↩️ تغيير الرقم الوطني</button>
     </div>
   </div>
 
-  <!-- لوحة الطالب بعد تسجيل الدخول -->
+  <!-- لوحة الطالب -->
   <div id="portalSection" class="hidden">
     <div id="announcementBox" class="alert alert-warn hidden"></div>
     <div class="card" id="stuHeroCard"></div>
@@ -187,79 +152,53 @@
     <div class="card" id="tabContent"></div>
   </div>
 
-  <div class="footer" style="line-height:1.85; padding:14px 10px;"><div><b>EduFlow | Integrated School ERP System</b></div><div>برمجة وإشراف: الدكتور عمّار القواقنة | Programmed &amp; Supervised by: Dr. Ammar Al-Qwaqneh</div><div dir="ltr">© 2026 Copyright. All Rights Reserved</div></div>
+  <div class="footer">
+    <div><b>EduFlow | Integrated School ERP System</b></div>
+    <div>برمجة وإشراف: الدكتور عمّار القواقنة | Programmed &amp; Supervised by: Dr. Ammar Al-Qwaqneh</div>
+    <div dir="ltr">© 2026 Copyright. All Rights Reserved</div>
+  </div>
 </div>
 
 <script>
-const SUPABASE_URL = "https://liseoqoeiunpjctpucpi.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxpc2VvcW9laXVucGpjdHB1Y3BpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI4NjI3MDQsImV4cCI6MjEwODQzODcwNH0.i5JjLREgVoIwjuUCQrxcrhcFaVqGyYG_KeM_gAIggwA";
-
-let CURRENT_NID = "";
+const SB_URL = "https://liseoqoeiunpjctpucpi.supabase.co".replace(/\/+$/, "");
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxpc2VvcW9laXVucGpjdHB1Y3BpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI4NjI3MDQsImV4cCI6MjEwODQzODcwNH0.i5JjLREgVoIwjuUCQrxcrhcFaVqGyYG_KeM_gAIggwA";
+let CUR_NID = "";
 let PORTAL_DATA = null;
 let ACTIVE_TAB = "";
 
-function toEngDigits(s) {
-  return String(s || "")
-    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
-    .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
-    .replace(/[^0-9]/g, "");
-}
-
-function escHtml(s) {
-  return String(s == null ? "" : s)
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function showMsg(html, type="err") {
-  const el = document.getElementById("authMsg");
-  el.innerHTML = html ? `<div class="alert alert-${type}">${html}</div>` : "";
-  if (html) {
-    try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch(e) {}
-  }
-}
-
-function initBirthDateSelectors() {
-  const dSel = document.getElementById("bdDay");
-  const mSel = document.getElementById("bdMonth");
-  const ySel = document.getElementById("bdYear");
-  dSel.innerHTML = '<option value="">اليوم</option>' + Array.from({length:31}, (_,i)=>`<option value="${String(i+1).padStart(2,'0')}">${i+1}</option>`).join("");
-  const months = ["01 - كانون2","02 - شباط","03 - آذار","04 - نيسان","05 - أيار","06 - حزيران","07 - تموز","08 - آب","09 - أيلول","10 - تشرين1","11 - تشرين2","12 - كانون1"];
-  mSel.innerHTML = '<option value="">الشهر</option>' + months.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join("");
-  let yOpts = '<option value="">السنة</option>';
-  for (let y = 2016; y >= 2002; y--) yOpts += `<option value="${y}">${y}</option>`;
-  ySel.innerHTML = yOpts;
-}
-initBirthDateSelectors();
-
-if (localStorage.getItem("ef_portal_theme") === "dark") {
-  document.body.classList.add("dark");
-  document.getElementById("btnTheme").textContent = "☀️ الوضع الفاتح";
+function toEngDigits(str) { return String(str || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)); }
+function escHtml(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function showMsg(html, cls="alert-err") {
+  document.getElementById("authMsg").innerHTML = html ? `<div class="alert ${cls}">${html}</div>` : "";
 }
 function toggleTheme() {
   document.body.classList.toggle("dark");
   const isD = document.body.classList.contains("dark");
-  localStorage.setItem("ef_portal_theme", isD ? "dark" : "light");
   document.getElementById("btnTheme").textContent = isD ? "☀️ الوضع الفاتح" : "🌙 الوضع الداكن";
 }
+function initBirthDateSelectors() {
+  const dSel = document.getElementById("bdDay"), mSel = document.getElementById("bdMonth"), ySel = document.getElementById("bdYear");
+  dSel.innerHTML = `<option value="">اليوم</option>` + Array.from({length:31}, (_,i)=>`<option value="${String(i+1).padStart(2,'0')}">${i+1}</option>`).join("");
+  const months = ["كانون الثاني (1)","شباط (2)","آذار (3)","نيسان (4)","أيار (5)","حزيران (6)","تموز (7)","آب (8)","أيلول (9)","تشرين الأول (10)","تشرين الثاني (11)","كانون الأول (12)"];
+  mSel.innerHTML = `<option value="">الشهر</option>` + months.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join("");
+  const curY = new Date().getFullYear();
+  let yHtml = `<option value="">السنة</option>`;
+  for (let y = curY - 5; y >= curY - 25; y--) yHtml += `<option value="${y}">${y}</option>`;
+  ySel.innerHTML = yHtml;
+}
+initBirthDateSelectors();
 
 async function callRpc(fnName, payload) {
-  if (!SUPABASE_URL || SUPABASE_URL.includes("__SUPABASE")) {
-    throw new Error("لم يتم ضبط رابط السحابة في ملف البوابة بعد.");
+  if (window.__EDUFLOW_PREVIEW_MODE__) {
+    return { ok: false, message: "ℹ️ هذه معاينة من داخل EduFlow." };
   }
-  const resp = await fetch(`${SUPABASE_URL.replace(/\/$/, "")}/rest/v1/rpc/${fnName}`, {
+  const res = await fetch(`${SB_URL}/rest/v1/rpc/${fnName}`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "apikey": SUPABASE_ANON_KEY,
-      "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-    },
+    headers: { "Content-Type": "application/json", "apikey": SB_KEY, "Authorization": `Bearer ${SB_KEY}` },
     body: JSON.stringify(payload)
   });
-  const data = await resp.json();
-  if (!resp.ok) {
-    throw new Error((data && (data.message || data.hint)) || ("خطأ اتصال " + resp.status));
-  }
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "خطأ في الاتصال بالخادم");
   return data;
 }
 
@@ -268,103 +207,71 @@ function backToNid() {
   document.getElementById("stepActivate").classList.add("hidden");
   document.getElementById("stepPin").classList.add("hidden");
   document.getElementById("stepNid").classList.remove("hidden");
-  document.getElementById("inPin").value = "";
-  document.getElementById("inNewPin").value = "";
-  document.getElementById("inNewPin2").value = "";
+  document.getElementById("inNid").focus();
 }
 
 async function checkAccount() {
-  const nid = toEngDigits(document.getElementById("inNid").value);
-  if (nid.length < 9) {
-    showMsg("⚠️ يرجى إدخال الرقم الوطني الصحيح (10 أرقام).");
-    return;
-  }
-  CURRENT_NID = nid;
+  const nid = toEngDigits(document.getElementById("inNid").value).replace(/[^0-9]/g, "");
+  if (nid.length < 8) { showMsg("⚠️ يرجى إدخال الرقم الوطني الصحيح."); return; }
+  showMsg("");
   const btn = document.getElementById("btnCheckNid");
   btn.disabled = true; btn.textContent = "⏳ جاري التحقق...";
-  showMsg("");
   try {
-    const res = await callRpc("student_portal_check_account", { p_national_id: nid });
-    if (!res.ok) {
-      showMsg(escHtml(res.message || "تعذر التحقق من الحساب."));
-      return;
-    }
+    const r = await callRpc("student_portal_check_account", { p_national_id: nid });
+    if (!r.ok) { showMsg(escHtml(r.message || "تعذر الدخول.")); return; }
+    CUR_NID = nid;
     document.getElementById("stepNid").classList.add("hidden");
-    if (res.status === "needs_activation") {
-      document.getElementById("actWelcome").innerHTML = `👋 أهلاً بك يا <b>${escHtml(res.first_name)}</b>! هذا دخولك الأول — يرجى التحقق بتاريخ ميلادك وإنشاء كلمة مرور خاصة بك من <b>4 أرقام فقط</b>.`;
+    if (r.status === "needs_activation") {
+      document.getElementById("actWelcome").innerHTML = `👋 أهلاً بك يا <b>${escHtml(r.first_name)}</b> — أدخل تاريخ ميلادك وأنشئ كلمة مرور من 4 أرقام.`;
       document.getElementById("stepActivate").classList.remove("hidden");
-    } else if (res.status === "needs_pin") {
-      document.getElementById("pinWelcome").innerHTML = `👋 أهلاً بعودتك يا <b>${escHtml(res.first_name)}</b> — حسابك محمي بكلمة مرورك الخاصة.`;
+    } else {
+      document.getElementById("pinWelcome").innerHTML = `👋 أهلاً بعودتك يا <b>${escHtml(r.first_name)}</b>.`;
       document.getElementById("stepPin").classList.remove("hidden");
-      setTimeout(() => document.getElementById("inPin").focus(), 100);
+      document.getElementById("inPin").focus();
     }
-  } catch (e) {
-    showMsg("❌ تعذر الاتصال بالخادم: " + escHtml(e.message));
-  } finally {
-    btn.disabled = false; btn.textContent = "متابعة الدخول ⬅️";
-  }
+  } catch (e) { showMsg("❌ " + escHtml(e.message)); }
+  finally { btn.disabled = false; btn.textContent = "متابعة الدخول ⬅️"; }
 }
 
 async function activatePin() {
-  const d = document.getElementById("bdDay").value;
-  const m = document.getElementById("bdMonth").value;
-  const y = document.getElementById("bdYear").value;
-  const p1 = toEngDigits(document.getElementById("inNewPin").value);
-  const p2 = toEngDigits(document.getElementById("inNewPin2").value);
+  const d = document.getElementById("bdDay").value, m = document.getElementById("bdMonth").value, y = document.getElementById("bdYear").value;
+  const p1 = toEngDigits(document.getElementById("inNewPin").value).replace(/[^0-9]/g, "");
+  const p2 = toEngDigits(document.getElementById("inNewPin2").value).replace(/[^0-9]/g, "");
   if (!d || !m || !y) { showMsg("⚠️ يرجى اختيار اليوم والشهر والسنة لتاريخ الميلاد."); return; }
-  if (p1.length !== 4) { showMsg("⚠️ كلمة المرور يجب أن تتكون من 4 أرقام فقط."); return; }
-  if (p1 !== p2) { showMsg("⚠️ كلمتا المرور غير متطابقتين!"); return; }
-
+  if (p1.length !== 4 || p1 !== p2) { showMsg("⚠️ يرجى إدخال كلمة مرور متطابقة من 4 أرقام."); return; }
+  showMsg("");
   const btn = document.getElementById("btnActivate");
   btn.disabled = true; btn.textContent = "⏳ جاري التفعيل...";
-  showMsg("");
   try {
-    const res = await callRpc("student_portal_activate_pin", {
-      p_national_id: CURRENT_NID,
-      p_birth_date: `${y}-${m}-${d}`,
-      p_new_pin: p1
-    });
-    if (!res.ok) {
-      showMsg(escHtml(res.message || "تعذر التفعيل."));
-      return;
-    }
-    openDashboard(res);
-  } catch (e) {
-    showMsg("❌ خطأ: " + escHtml(e.message));
-  } finally {
-    btn.disabled = false; btn.textContent = "✅ تفعيل الحساب والدخول";
-  }
+    const r = await callRpc("student_portal_activate_pin", { p_national_id: CUR_NID, p_birth_date: `${y}-${m}-${d}`, p_new_pin: p1 });
+    if (!r.ok) { showMsg(escHtml(r.message || "فشل التفعيل.")); return; }
+    openDashboard(r);
+  } catch (e) { showMsg("❌ " + escHtml(e.message)); }
+  finally { btn.disabled = false; btn.textContent = "✅ تفعيل الحساب والدخول"; }
 }
 
 async function loginWithPin() {
-  const pin = toEngDigits(document.getElementById("inPin").value);
-  if (pin.length !== 4) { showMsg("⚠️ أدخل كلمة المرور المكونة من 4 أرقام."); return; }
+  const pin = toEngDigits(document.getElementById("inPin").value).replace(/[^0-9]/g, "");
+  if (pin.length !== 4) { showMsg("⚠️ أدخل كلمة المرور (4 أرقام)."); return; }
+  showMsg("");
   const btn = document.getElementById("btnLoginPin");
   btn.disabled = true; btn.textContent = "⏳ جاري الدخول...";
-  showMsg("");
   try {
-    const res = await callRpc("student_portal_login_pin", {
-      p_national_id: CURRENT_NID,
-      p_pin: pin
-    });
-    if (!res.ok) {
-      showMsg(escHtml(res.message || "كلمة المرور غير صحيحة."));
-      return;
-    }
-    openDashboard(res);
-  } catch (e) {
-    showMsg("❌ خطأ: " + escHtml(e.message));
-  } finally {
-    btn.disabled = false; btn.textContent = "🔓 دخول إلى صفحتي";
-  }
+    const r = await callRpc("student_portal_login_pin", { p_national_id: CUR_NID, p_pin: pin });
+    if (!r.ok) { showMsg(escHtml(r.message || "كلمة المرور غير صحيحة.")); return; }
+    openDashboard(r);
+  } catch (e) { showMsg("❌ " + escHtml(e.message)); }
+  finally { btn.disabled = false; btn.textContent = "🔓 دخول البوابة"; }
 }
 
 function logoutPortal() {
-  PORTAL_DATA = null; CURRENT_NID = "";
+  if (window.__EDUFLOW_PREVIEW_MODE__) return;
+  PORTAL_DATA = null; CUR_NID = "";
   document.getElementById("portalSection").classList.add("hidden");
   document.getElementById("btnLogout").classList.add("hidden");
   document.getElementById("btnPrint").classList.add("hidden");
   document.getElementById("authSection").classList.remove("hidden");
+  document.getElementById("inPin").value = "";
   backToNid();
 }
 
@@ -380,19 +287,24 @@ function openDashboard(data) {
   document.getElementById("authSection").classList.add("hidden");
   document.getElementById("portalSection").classList.remove("hidden");
   document.getElementById("btnLogout").classList.remove("hidden");
-  if (cfg.allow_student_print) document.getElementById("btnPrint").classList.remove("hidden");
+
+  const btnPrt = document.getElementById("btnPrint");
+  if (btnPrt) { if (cfg.allow_student_print) btnPrt.classList.remove("hidden"); else btnPrt.classList.add("hidden"); }
   const thmBtn = document.getElementById("btnTheme");
   if (thmBtn) { if (cfg.allow_theme_toggle === false) thmBtn.classList.add("hidden"); else thmBtn.classList.remove("hidden"); }
-  const kpiWrap = document.getElementById("kpiGrid");
-  if (kpiWrap) { if (cfg.show_quick_kpis === false) kpiWrap.classList.add("hidden"); else kpiWrap.classList.remove("hidden"); }
 
   const ann = (cfg.announcement || "").trim();
   const annEl = document.getElementById("announcementBox");
-  if (ann) { annEl.innerHTML = `📢 <b>إعلان من إدارة المدرسة:</b> ${escHtml(ann)}`; annEl.classList.remove("hidden"); }
+  if (ann) { annEl.innerHTML = `📢 <b>إعلان:</b> ${escHtml(ann)}`; annEl.classList.remove("hidden"); }
   else { annEl.classList.add("hidden"); }
 
-  const hrBadgeHtml = (cfg.show_homeroom_teacher !== false && stu.homeroom_teacher) ? `<span class="pill" style="background:var(--ok-bg,#dcfce7);color:var(--ok-tx,#166534);margin:2px;">👨‍🏫 مربي الصف: أ. ${escHtml(stu.homeroom_teacher)}</span>` : "";
-  const phonesClean = (stu.phones || "").split(/\r?\n/).filter(x => x.trim()).map(x => `<span class="pill" style="background:var(--sub-bg);color:var(--sub-tx);margin:2px;">📱 ${escHtml(x.trim())}</span>`).join(" ");
+  const hrBadgeHtml = (cfg.show_homeroom_teacher !== false && stu.homeroom_teacher)
+    ? `<span class="pill" style="background:var(--ok-bg);color:var(--ok-tx);margin:2px;">👨‍🏫 مربي الصف: أ. ${escHtml(stu.homeroom_teacher)}</span>`
+    : "";
+  const phonesClean = (cfg.show_phones !== false && stu.phones)
+    ? String(stu.phones).split(/\r?\n/).filter(x => x.trim()).map(x => `<span class="pill" style="background:var(--sub-bg);color:var(--sub-tx);margin:2px;">📱 ${escHtml(x.trim())}</span>`).join(" ")
+    : "";
+
   document.getElementById("stuHeroCard").innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
       <div>
@@ -401,23 +313,19 @@ function openDashboard(data) {
           الصف والشعبة: <b style="color:var(--accent);">${escHtml(stu.grade)} / ${escHtml(stu.section)}</b> &nbsp;|&nbsp;
           الرقم الوطني: <b dir="ltr">${escHtml(stu.national_id)}</b>
         </div>
-        ${phonesClean ? `<div style="margin-top:6px;">${hrBadgeHtml} ${phonesClean}</div>` : ""}
-      </div>
-      <div style="font-size:13px; font-weight:800; color:var(--ok-tx); background:var(--ok-bg); padding:6px 12px; border-radius:10px;">
-        🔒 حساب شخصي محمي بـ 4 أرقام
+        ${(hrBadgeHtml || phonesClean) ? `<div style="margin-top:8px;">${hrBadgeHtml} ${phonesClean}</div>` : ""}
       </div>
     </div>
   `;
 
-  // بناء البطاقات والتبويبات المفعّلة فقط من لوحة تحكم EduFlow!
   const tabs = [];
   const kpis = [];
-  if (cfg.show_timetable) {
-    tabs.push({ id: "timetable", label: "📅 الجدول المدرسي" });
+  if (cfg.show_timetable !== false) {
+    tabs.push({ id: "timetable", label: "📅 جدول الحصص" });
   }
   if (cfg.show_grades) {
     tabs.push({ id: "grades", label: "📝 العلامات" });
-    kpis.push({ t: "📝 العلامات المعتمدة", v: (data.grades || []).length });
+    kpis.push({ t: "📝 العلامات", v: (data.grades || []).length });
   }
   if (cfg.show_absences) {
     tabs.push({ id: "absences", label: "📋 الغياب اليومي" });
@@ -425,7 +333,7 @@ function openDashboard(data) {
   }
   if (cfg.show_tardiness) {
     tabs.push({ id: "tardiness", label: "⏰ التأخير الصباحي" });
-    kpis.push({ t: "⏰ التأخير الصباحي", v: (data.tardiness || []).length });
+    kpis.push({ t: "⏰ التأخير", v: (data.tardiness || []).length });
   }
   if (cfg.show_departures) {
     tabs.push({ id: "departures", label: "🚪 المغادرات" });
@@ -433,14 +341,21 @@ function openDashboard(data) {
   }
   if (cfg.show_behaviors) {
     tabs.push({ id: "behaviors", label: "⚠️ السلوكيات" });
-    kpis.push({ t: "⚠️ الملاحظات السلوكية", v: (data.behaviors || []).length });
+    kpis.push({ t: "⚠️ السلوكيات", v: (data.behaviors || []).length });
   }
 
-  document.getElementById("kpiRow").innerHTML = kpis.map(k => `<div class="kpi"><div class="kt">${k.t}</div><div class="kv">${k.v}</div></div>`).join("");
+  const kpiRowEl = document.getElementById("kpiRow");
+  if (cfg.show_quick_kpis === false || !kpis.length) {
+    kpiRowEl.classList.add("hidden");
+    kpiRowEl.innerHTML = "";
+  } else {
+    kpiRowEl.classList.remove("hidden");
+    kpiRowEl.innerHTML = kpis.map(k => `<div class="kpi"><div class="kt">${k.t}</div><div class="kv">${k.v}</div></div>`).join("");
+  }
 
   if (!tabs.length) {
     document.getElementById("tabsBar").innerHTML = "";
-    document.getElementById("tabContent").innerHTML = `<div class="alert alert-info">ℹ️ لم تقم إدارة المدرسة بتفعيل أقسام العرض حالياً.</div>`;
+    document.getElementById("tabContent").innerHTML = `<div class="alert alert-info">ℹ️ لا توجد أقسام مفعّلة للعرض حالياً.</div>`;
     return;
   }
 
@@ -451,7 +366,7 @@ function openDashboard(data) {
 
 function renderTabs(tabs) {
   document.getElementById("tabsBar").innerHTML = tabs.map(t =>
-    `<button class="tab-btn ${t.id === ACTIVE_TAB ? 'active' : ''}" onclick="switchTab('${t.id}')">${t.label}</button>`
+    `<button type="button" class="tab-btn ${t.id === ACTIVE_TAB ? 'active' : ''}" onclick="switchTab('${t.id}')">${t.label}</button>`
   ).join("");
   window._PORTAL_TABS = tabs;
 }
@@ -473,7 +388,7 @@ function renderTimetableTab(data) {
   const days = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس"];
   const pLabels = {1:"الأولى",2:"الثانية",3:"الثالثة",4:"الرابعة",5:"الخامسة",6:"السادسة",7:"السابعة"};
   const slots = data.timetable || [];
-  if (!slots.length) return `<div class="alert alert-info">لم يتم ربط جدول الحصص لشعبتك بعد — تأكد من مطابقة اسم الشعبة في نظام المدرسة.</div>`;
+  if (!slots.length) return `<div class="alert alert-info">لم يتم ربط جدول الحصص لهذه الشعبة بعد.</div>`;
 
   const bellByP = {};
   (data.bell_slots || []).forEach(b => {
@@ -530,35 +445,32 @@ function renderTimetableTab(data) {
   if (showBioToday && dismPs.length > 0) {
     const leaveAfter = Math.max(1, dismPs[0] - 1);
     const leaveTime = (bellByP[leaveAfter] && bellByP[leaveAfter].e) ? ` (الساعة ${bellByP[leaveAfter].e})` : "";
-    todayHtml += `<div class="alert alert-err" style="font-size:15px;">🚪 <b>تنبيه مغادرة اليوم (${escHtml(todayDay)} — ${escHtml(data.today_date || '')}):</b> ستغادر شعبتك بعد <b>الحصة ${pLabels[leaveAfter] || leaveAfter}</b>${leaveTime}.</div>`;
+    todayHtml += `<div class="alert alert-err">🚪 <b>مغادرة اليوم (${escHtml(todayDay)}):</b> بعد <b>الحصة ${pLabels[leaveAfter] || leaveAfter}</b>${leaveTime}.</div>`;
   }
   if (showBioToday && (swaps.length || Object.keys(todaySubByP).length)) {
     const items = [];
-    swaps.forEach(sw => items.push(`🔀 <b>تبديل اليوم:</b> ح${sw.period_1} (${escHtml(sw.subject_1)}) ⇄ ح${sw.period_2} (${escHtml(sw.subject_2)} / أ. ${escHtml(sw.teacher_2_name)})`));
+    swaps.forEach(sw => items.push(`🔀 <b>تبديل:</b> ح${sw.period_1} (${escHtml(sw.subject_1)}) ⇄ ح${sw.period_2} (${escHtml(sw.subject_2)} / أ. ${escHtml(sw.teacher_2_name)})`));
     Object.entries(todaySubByP).forEach(([pn, info]) => {
-      items.push(`🔄 <b>إشغال اليوم (الحصة ${pLabels[pn] || pn}):</b> أ. ${escHtml(info.sub)} (بدل أ. ${escHtml(info.absent)})`);
+      items.push(`🔄 <b>إشغال (الحصة ${pLabels[pn] || pn}):</b> أ. ${escHtml(info.sub)} (بدل أ. ${escHtml(info.absent)})`);
     });
-    if (items.length) {
-      todayHtml += `<div class="alert alert-warn">👆 <b>تعديلات جدول اليوم (${escHtml(todayDay)} — ${escHtml(data.today_date || '')}):</b><br>${items.join("<br>")}</div>`;
-    }
+    if (items.length) todayHtml += `<div class="alert alert-warn">👆 <b>تعديلات اليوم (${escHtml(todayDay)}):</b><br>${items.join("<br>")}</div>`;
   }
 
   let trs = "";
   days.forEach(d => {
     const isTd = (d === todayDay);
-    const dayBadge = isTd ? `${d}<div style="font-size:11px;color:#0284c7;margin-top:2px;">(اليوم)</div>` : d;
-    let tds = `<td style="font-weight:900; color:var(--primary);${isTd ? 'background:rgba(37,99,235,0.12);' : ''}">${dayBadge}</td>`;
+    const dayBadge = isTd ? `${d}<div style="font-size:11px;color:var(--accent);">(اليوم)</div>` : d;
+    let tds = `<td style="font-weight:900;color:var(--primary);${isTd ? 'background:rgba(56,189,248,0.12);' : ''}">${dayBadge}</td>`;
     for (let p = 1; p <= 7; p++) {
       const c = byDayP[`${d}||${p}`];
       if (isTd && todayDismByP[p]) {
-        const lvP = Math.max(1, p - 1);
-        tds += `<td style="background:rgba(220,38,38,0.14);border:2px dashed #dc2626;"><div style="color:#dc2626;font-weight:900;">✖ انصراف</div><div style="font-size:11.5px;color:#991b1b;">المغادرة بعد ح${lvP}</div></td>`;
+        tds += `<td style="background:var(--err-bg);border:2px dashed var(--err-tx);"><div style="color:var(--err-tx);font-weight:900;">✖ انصراف</div><div style="font-size:11.5px;">بعد ح${Math.max(1,p-1)}</div></td>`;
       } else if (isTd && todaySubByP[p]) {
-        tds += `<td style="background:rgba(2,132,199,0.14);border:2px solid #0284c7;"><div style="color:#0369a1;font-weight:900;">🔄 إشغال</div><div style="font-size:12.5px;font-weight:800;">أ. ${escHtml(todaySubByP[p].sub)}</div><div style="font-size:11px;color:var(--muted);">بدل ${escHtml(todaySubByP[p].absent)}</div></td>`;
+        tds += `<td style="background:var(--sub-bg);border:2px solid var(--primary);"><div style="color:var(--primary);font-weight:900;">🔄 إشغال</div><div style="font-size:12.5px;">أ. ${escHtml(todaySubByP[p].sub)}</div></td>`;
       } else if (c && isTd && c.swapped) {
-        tds += `<td style="background:rgba(245,158,11,0.16);border:2px solid #d97706;"><div style="color:#92400e;font-weight:900;">${escHtml(c.subj)}</div><div style="font-size:12.5px;">${escHtml(c.tchr)}</div><div style="font-size:11px;color:#b45309;font-weight:800;">🔀 من ح${c.origP}</div></td>`;
+        tds += `<td style="background:var(--warn-bg);border:2px solid var(--accent);"><div style="color:var(--warn-tx);font-weight:900;">${escHtml(c.subj)}</div><div style="font-size:12px;">${escHtml(c.tchr)}</div><div style="font-size:11px;">🔀 من ح${c.origP}</div></td>`;
       } else if (c) {
-        tds += `<td${isTd ? ' style="background:rgba(37,99,235,0.05);"' : ''}><div style="color:var(--primary);font-weight:900;">${escHtml(c.subj)}</div><div style="font-size:12.5px;color:var(--muted);">${escHtml(c.tchr)}</div></td>`;
+        tds += `<td><div style="color:var(--primary);font-weight:900;">${escHtml(c.subj)}</div><div style="font-size:12px;color:var(--muted);">${escHtml(c.tchr)}</div></td>`;
       } else {
         tds += `<td style="color:var(--muted);">—</td>`;
       }
@@ -571,36 +483,52 @@ function renderTimetableTab(data) {
   }).join("");
   return `${todayHtml}<div class="tbl-wrap"><table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
 }
+
 function renderTabContent() {
   const el = document.getElementById("tabContent");
   const d = PORTAL_DATA;
   if (!d) return;
+  const cfg = d.config || {};
   if (ACTIVE_TAB === "timetable") {
-    el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);">📅 جدول الحصص الأسبوعي وتعديلات اليوم</h3>` + renderTimetableTab(d);
+    el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);font-size:19px;">📅 جدول الحصص الأسبوعي</h3>` + renderTimetableTab(d);
   } else if (ACTIVE_TAB === "grades") {
     const rows = (d.grades || []).map(g => [escHtml(g.subject_name), escHtml(g.semester), g.midterm_score ?? "-", g.participation_score ?? "-", g.final_score ?? "-", `<b>${g.total_score ?? "-"}</b>`]);
-    el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);">📝 العلامات المعتمدة</h3>` + renderSimpleTable(["المبحث","الفصل","النصفي","المشاركة","النهائي","المجموع"], rows, "لا توجد علامات منشورة لك بعد.");
+    el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);font-size:19px;">📝 العلامات</h3>` + renderSimpleTable(["المبحث","الفصل","النصفي","المشاركة","النهائي","المجموع"], rows, "لا توجد علامات منشورة بعد.");
   } else if (ACTIVE_TAB === "absences") {
-    const rows = (d.absences || []).map((a,i) => [i+1, `<span dir="ltr">${escHtml((a.date_time||"").slice(0,16))}</span>`, escHtml(a.status)]);
-    el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);">📋 سجل الغياب اليومي</h3>` + renderSimpleTable(["م","التاريخ والوقت","الحالة / العذر"], rows, "✅ حضورك ممتاز — لا توجد أيام غياب مسجلة!");
+    const showAj = Boolean(cfg.show_ajyal_absences);
+    const hdrs = showAj ? ["م","التاريخ والوقت","الحالة / العذر","أجيال"] : ["م","التاريخ والوقت","الحالة / العذر"];
+    const rows = (d.absences || []).map((a,i) => {
+      const base = [i+1, `<span dir="ltr">${escHtml((a.date_time||"").slice(0,16))}</span>`, escHtml(a.status)];
+      if (showAj) base.push(a.recorded_in_ajyal ? "✅ مرصود بأجيال" : "🏫 مدرسي فقط");
+      return base;
+    });
+    el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);font-size:19px;">📋 الغياب اليومي</h3>` + renderSimpleTable(hdrs, rows, "✅ لا توجد أيام غياب مسجلة.");
   } else if (ACTIVE_TAB === "tardiness") {
     const rows = (d.tardiness || []).map((t,i) => [i+1, `<span dir="ltr">${escHtml((t.date_time||"").slice(0,16))}</span>`, escHtml(t.reason), escHtml((t.notes||"").replace("[تمت الطباعة]","").trim() || "-")]);
-    el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);">⏰ سجل التأخير الصباحي</h3>` + renderSimpleTable(["م","التاريخ والوقت","السبب","ملاحظات"], rows, "✅ التزام رائع — لا توجد حالات تأخير صباحي!");
+    el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);font-size:19px;">⏰ التأخير الصباحي</h3>` + renderSimpleTable(["م","التاريخ والوقت","السبب","ملاحظات"], rows, "✅ لا توجد حالات تأخير صباحي.");
   } else if (ACTIVE_TAB === "departures") {
     const rows = (d.departures || []).map((dp,i) => [i+1, `<span dir="ltr">${escHtml((dp.date_time||"").slice(0,16))}</span>`, escHtml(dp.requested_by), escHtml(dp.reason)]);
-    el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);">🚪 سجل المغادرات المدرسية</h3>` + renderSimpleTable(["م","التاريخ والوقت","طالب المغادرة","السبب / ملاحظات"], rows, "لا توجد مغادرات مسجلة.");
+    el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);font-size:19px;">🚪 المغادرات</h3>` + renderSimpleTable(["م","التاريخ والوقت","طالب المغادرة","السبب"], rows, "لا توجد مغادرات مسجلة.");
   } else if (ACTIVE_TAB === "behaviors") {
     const rows = (d.behaviors || []).map((b,i) => {
       const cleanNote = String(b.notes || "").replace(/^\[المشتكي:[^\]]*\]\s*/, "").trim() || "-";
       return [i+1, `<span dir="ltr">${escHtml((b.date_time||"").slice(0,10))}</span>`, escHtml(b.behavior), escHtml(b.action_taken), escHtml(b.status), escHtml(cleanNote)];
     });
-    el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);">⚠️ سجل الملاحظات والمخالفات السلوكية</h3>` + renderSimpleTable(["م","التاريخ","الملاحظة / السلوك","الإجراء","الحالة","ملاحظات"], rows, "🌟 سلوكك ممتاز — لا توجد أي مخالفات سلوكية مسجلة!");
+    el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);font-size:19px;">⚠️ السلوكيات</h3>` + renderSimpleTable(["م","التاريخ","الملاحظة / السلوك","الإجراء","الحالة","ملاحظات"], rows, "🌟 لا توجد مخالفات سلوكية مسجلة.");
   }
 }
 
 document.getElementById("inNid").addEventListener("keydown", e => { if (e.key === "Enter") checkAccount(); });
 document.getElementById("inPin").addEventListener("keydown", e => { if (e.key === "Enter") loginWithPin(); });
 document.getElementById("inNewPin2").addEventListener("keydown", e => { if (e.key === "Enter") activatePin(); });
+
+if (window.__EDUFLOW_PREVIEW_PAYLOAD__) {
+  openDashboard(window.__EDUFLOW_PREVIEW_PAYLOAD__);
+} else if (window.__EDUFLOW_PREVIEW_AUTH_CFG__) {
+  const _pc = window.__EDUFLOW_PREVIEW_AUTH_CFG__;
+  if (_pc.allow_theme_toggle === false) document.getElementById("btnTheme").classList.add("hidden");
+  if (_pc.portal_enabled === false) showMsg(escHtml(_pc.closed_message || "🔒 البوابة مغلقة مؤقتاً."), "alert-warn");
+}
 </script>
 </body>
 </html>
