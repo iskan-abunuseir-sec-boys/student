@@ -90,7 +90,7 @@ tbody tr:nth-child(even) td{background:var(--row-alt);}
 }
 </style>
 </head>
-<body class="dark">
+<body>
 <div class="wrap">
   <div class="topbar">
     <div class="brand">
@@ -101,7 +101,8 @@ tbody tr:nth-child(even) td{background:var(--row-alt);}
       </div>
     </div>
     <div class="top-actions no-print">
-      <button type="button" class="btn btn-outline btn-sm" onclick="toggleTheme()" id="btnTheme">☀️ الوضع الفاتح</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="toggleTheme()" id="btnTheme">🌙 الوضع الداكن</button>
+      <button type="button" class="btn btn-outline btn-sm hidden" onclick="openPinModal()" id="btnChangePin">🔐 تغيير كلمة المرور</button>
       <button type="button" class="btn btn-outline btn-sm hidden" onclick="window.print()" id="btnPrint">🖨️ طباعة</button>
       <button type="button" class="btn btn-danger btn-sm hidden" onclick="logoutPortal()" id="btnLogout">🚪 خروج</button>
     </div>
@@ -140,12 +141,40 @@ tbody tr:nth-child(even) td{background:var(--row-alt);}
       <input id="inPin" class="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="current-password">
       <button type="button" class="btn btn-full" id="btnLoginPin" onclick="loginWithPin()">🔓 دخول البوابة</button>
       <button type="button" class="btn btn-outline btn-full" onclick="backToNid()">↩️ تغيير الرقم الوطني</button>
+      <button type="button" class="btn btn-outline btn-full" id="lnkForgot" onclick="showRecover()">🔑 نسيت كلمة المرور؟</button>
+    </div>
+
+    <div id="stepRecover" class="hidden">
+      <div class="alert alert-info">🔑 ستصل كلمة مرور مؤقتة جديدة إلى حساب ولي الأمر في ديسكورد بعد التحقق من تاريخ الميلاد.</div>
+      <label>🎂 تاريخ ميلاد الطالب:</label>
+      <div class="bdate-grid">
+        <select id="rcDay"></select>
+        <select id="rcMonth"></select>
+        <select id="rcYear"></select>
+      </div>
+      <button type="button" class="btn btn-full" id="btnRecover" onclick="requestRecovery()">📨 إرسال كلمة مرور جديدة إلى ديسكورد</button>
+      <button type="button" class="btn btn-outline btn-full" onclick="backToPinStep()">↩️ رجوع</button>
+    </div>
+  </div>
+
+  <div id="pinBg" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;z-index:50;padding:24px 10px;">
+    <div class="card" style="max-width:420px;width:100%;border:2px solid var(--primary);">
+      <h3 style="margin-top:0;color:var(--primary);">🔐 تغيير كلمة المرور</h3>
+      <div id="pinModalMsg"></div>
+      <label for="cpOld">كلمة المرور الحالية:</label><input id="cpOld" class="pin-input" type="password" inputmode="numeric" maxlength="4">
+      <label for="cpNew1">كلمة المرور الجديدة (4 أرقام):</label><input id="cpNew1" class="pin-input" type="password" inputmode="numeric" maxlength="4">
+      <label for="cpNew2">تأكيدها:</label><input id="cpNew2" class="pin-input" type="password" inputmode="numeric" maxlength="4">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <button type="button" class="btn" onclick="changePin()">💾 حفظ</button>
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('pinBg').classList.add('hidden')">إغلاق</button>
+      </div>
     </div>
   </div>
 
   <!-- لوحة الطالب -->
   <div id="portalSection" class="hidden">
     <div id="announcementBox" class="alert alert-warn hidden"></div>
+    <div id="mustChangeBox" class="alert alert-warn hidden">🔐 دخلت بكلمة مرور مؤقتة — يرجى تغييرها الآن. <button type="button" class="btn btn-sm" onclick="openPinModal()">تغيير</button></div>
     <div class="card" id="stuHeroCard"></div>
     <div class="kpis" id="kpiRow"></div>
     <div class="tabs no-print" id="tabsBar"></div>
@@ -175,7 +204,9 @@ function toggleTheme() {
   document.body.classList.toggle("dark");
   const isD = document.body.classList.contains("dark");
   document.getElementById("btnTheme").textContent = isD ? "☀️ الوضع الفاتح" : "🌙 الوضع الداكن";
+  try { localStorage.setItem("ef_sp_theme", isD ? "dark" : "light"); } catch (e) {}
 }
+try { if (localStorage.getItem("ef_sp_theme") === "dark") { document.body.classList.add("dark"); document.getElementById("btnTheme").textContent = "☀️ الوضع الفاتح"; } } catch (e) {}
 function initBirthDateSelectors() {
   const dSel = document.getElementById("bdDay"), mSel = document.getElementById("bdMonth"), ySel = document.getElementById("bdYear");
   dSel.innerHTML = `<option value="">اليوم</option>` + Array.from({length:31}, (_,i)=>`<option value="${String(i+1).padStart(2,'0')}">${i+1}</option>`).join("");
@@ -187,6 +218,55 @@ function initBirthDateSelectors() {
   ySel.innerHTML = yHtml;
 }
 initBirthDateSelectors();
+(function initRecoverDate() {
+  document.getElementById("rcDay").innerHTML = document.getElementById("bdDay").innerHTML;
+  document.getElementById("rcMonth").innerHTML = document.getElementById("bdMonth").innerHTML;
+  document.getElementById("rcYear").innerHTML = document.getElementById("bdYear").innerHTML;
+})();
+let CUR_PIN = "";
+function showRecover() {
+  showMsg("");
+  document.getElementById("stepPin").classList.add("hidden");
+  document.getElementById("stepRecover").classList.remove("hidden");
+}
+function backToPinStep() {
+  showMsg("");
+  document.getElementById("stepRecover").classList.add("hidden");
+  document.getElementById("stepPin").classList.remove("hidden");
+}
+async function requestRecovery() {
+  const d = document.getElementById("rcDay").value, m = document.getElementById("rcMonth").value, y = document.getElementById("rcYear").value;
+  if (!d || !m || !y) { showMsg("⚠️ يرجى اختيار اليوم والشهر والسنة."); return; }
+  const btn = document.getElementById("btnRecover");
+  btn.disabled = true;
+  try {
+    const r = await callRpc("portal_request_pin_recovery", { p_portal: "student", p_identifier: CUR_NID, p_birth_date: `${y}-${m}-${d}` });
+    showMsg(escHtml(r.message || ""), r.ok ? "alert-ok" : "alert-err");
+    if (r.ok) backToPinStepKeepMsg();
+  } catch (e) { showMsg("❌ " + escHtml(e.message)); }
+  finally { btn.disabled = false; }
+}
+function backToPinStepKeepMsg() {
+  document.getElementById("stepRecover").classList.add("hidden");
+  document.getElementById("stepPin").classList.remove("hidden");
+}
+function openPinModal() {
+  ["cpOld", "cpNew1", "cpNew2"].forEach(i => document.getElementById(i).value = "");
+  document.getElementById("pinModalMsg").innerHTML = "";
+  document.getElementById("pinBg").classList.remove("hidden");
+}
+async function changePin() {
+  const o = toEngDigits(document.getElementById("cpOld").value).replace(/[^0-9]/g, "");
+  const n1 = toEngDigits(document.getElementById("cpNew1").value).replace(/[^0-9]/g, "");
+  const n2 = toEngDigits(document.getElementById("cpNew2").value).replace(/[^0-9]/g, "");
+  const box = document.getElementById("pinModalMsg");
+  if (n1.length !== 4 || n1 !== n2) { box.innerHTML = `<div class="alert alert-err">⚠️ كلمة المرور الجديدة يجب أن تكون 4 أرقام متطابقة.</div>`; return; }
+  try {
+    const r = await callRpc("portal_change_pin", { p_portal: "student", p_identifier: CUR_NID, p_old_pin: o, p_new_pin: n1 });
+    box.innerHTML = `<div class="alert ${r.ok ? "alert-ok" : "alert-err"}">${escHtml(r.message || "")}</div>`;
+    if (r.ok) { CUR_PIN = n1; const mc = document.getElementById("mustChangeBox"); if (mc) mc.classList.add("hidden"); setTimeout(() => document.getElementById("pinBg").classList.add("hidden"), 900); }
+  } catch (e) { box.innerHTML = `<div class="alert alert-err">❌ ${escHtml(e.message)}</div>`; }
+}
 
 async function callRpc(fnName, payload) {
   if (window.__EDUFLOW_PREVIEW_MODE__) {
@@ -206,6 +286,7 @@ function backToNid() {
   showMsg("");
   document.getElementById("stepActivate").classList.add("hidden");
   document.getElementById("stepPin").classList.add("hidden");
+  document.getElementById("stepRecover").classList.add("hidden");
   document.getElementById("stepNid").classList.remove("hidden");
   document.getElementById("inNid").focus();
 }
@@ -226,6 +307,7 @@ async function checkAccount() {
       document.getElementById("stepActivate").classList.remove("hidden");
     } else {
       document.getElementById("pinWelcome").innerHTML = `👋 أهلاً بعودتك يا <b>${escHtml(r.first_name)}</b>.`;
+      document.getElementById("lnkForgot").classList.toggle("hidden", r.allow_pin_recovery === false);
       document.getElementById("stepPin").classList.remove("hidden");
       document.getElementById("inPin").focus();
     }
@@ -245,6 +327,7 @@ async function activatePin() {
   try {
     const r = await callRpc("student_portal_activate_pin", { p_national_id: CUR_NID, p_birth_date: `${y}-${m}-${d}`, p_new_pin: p1 });
     if (!r.ok) { showMsg(escHtml(r.message || "فشل التفعيل.")); return; }
+    CUR_PIN = p1;
     openDashboard(r);
   } catch (e) { showMsg("❌ " + escHtml(e.message)); }
   finally { btn.disabled = false; btn.textContent = "✅ تفعيل الحساب والدخول"; }
@@ -259,6 +342,8 @@ async function loginWithPin() {
   try {
     const r = await callRpc("student_portal_login_pin", { p_national_id: CUR_NID, p_pin: pin });
     if (!r.ok) { showMsg(escHtml(r.message || "كلمة المرور غير صحيحة.")); return; }
+    CUR_PIN = pin;
+    document.getElementById("inPin").value = "";
     openDashboard(r);
   } catch (e) { showMsg("❌ " + escHtml(e.message)); }
   finally { btn.disabled = false; btn.textContent = "🔓 دخول البوابة"; }
@@ -270,6 +355,8 @@ function logoutPortal() {
   document.getElementById("portalSection").classList.add("hidden");
   document.getElementById("btnLogout").classList.add("hidden");
   document.getElementById("btnPrint").classList.add("hidden");
+  document.getElementById("btnChangePin").classList.add("hidden");
+  CUR_PIN = "";
   document.getElementById("authSection").classList.remove("hidden");
   document.getElementById("inPin").value = "";
   backToNid();
@@ -287,6 +374,8 @@ function openDashboard(data) {
   document.getElementById("authSection").classList.add("hidden");
   document.getElementById("portalSection").classList.remove("hidden");
   document.getElementById("btnLogout").classList.remove("hidden");
+  document.getElementById("btnChangePin").classList.toggle("hidden", cfg.allow_change_pin === false);
+  document.getElementById("mustChangeBox").classList.toggle("hidden", !stu.must_change_pin);
 
   const btnPrt = document.getElementById("btnPrint");
   if (btnPrt) { if (cfg.allow_student_print) btnPrt.classList.remove("hidden"); else btnPrt.classList.add("hidden"); }
@@ -320,29 +409,25 @@ function openDashboard(data) {
 
   const tabs = [];
   const kpis = [];
-  if (cfg.show_timetable !== false) {
-    tabs.push({ id: "timetable", label: "📅 جدول الحصص" });
-  }
-  if (cfg.show_grades) {
-    tabs.push({ id: "grades", label: "📝 العلامات" });
-    kpis.push({ t: "📝 العلامات", v: (data.grades || []).length });
-  }
-  if (cfg.show_absences) {
-    tabs.push({ id: "absences", label: "📋 الغياب اليومي" });
-    kpis.push({ t: "📋 أيام الغياب", v: (data.absences || []).length });
-  }
-  if (cfg.show_tardiness) {
-    tabs.push({ id: "tardiness", label: "⏰ التأخير الصباحي" });
-    kpis.push({ t: "⏰ التأخير", v: (data.tardiness || []).length });
-  }
-  if (cfg.show_departures) {
-    tabs.push({ id: "departures", label: "🚪 المغادرات" });
-    kpis.push({ t: "🚪 المغادرات", v: (data.departures || []).length });
-  }
-  if (cfg.show_behaviors) {
-    tabs.push({ id: "behaviors", label: "⚠️ السلوكيات" });
-    kpis.push({ t: "⚠️ السلوكيات", v: (data.behaviors || []).length });
-  }
+  const SS = data.sections_state || {};
+  const legacyOn = { timetable: cfg.show_timetable !== false, grades: !!cfg.show_grades, absences: !!cfg.show_absences, tardiness: cfg.show_tardiness !== false, departures: cfg.show_departures !== false, behaviors: cfg.show_behaviors !== false };
+  const SECS = [
+    ["timetable", "📅 جدول الحصص", null],
+    ["grades", "📝 العلامات", () => ({ t: "📝 العلامات", v: (data.grades || []).length })],
+    ["absences", "📋 الغياب", () => ({ t: "📋 أيام الغياب", v: (data.absences || []).length })],
+    ["tardiness", "⏰ التأخير الصباحي", () => ({ t: "⏰ التأخير", v: (data.tardiness || []).length })],
+    ["departures", "🚪 المغادرات", () => ({ t: "🚪 المغادرات", v: (data.departures || []).length })],
+    ["behaviors", "⚠️ السلوكيات", () => ({ t: "⚠️ السلوكيات", v: (data.behaviors || []).length })]
+  ];
+  window._CLOSED_SECS = {};
+  SECS.forEach(([id, label, kf]) => {
+    const st = SS[id] || { enabled: legacyOn[id], open: legacyOn[id] };
+    if (st.open) { tabs.push({ id, label }); if (kf) kpis.push(kf()); }
+    else if (st.enabled && cfg.show_closed_sections_notice !== false) {
+      tabs.push({ id, label: label + " 🔒" });
+      window._CLOSED_SECS[id] = st;
+    }
+  });
 
   const kpiRowEl = document.getElementById("kpiRow");
   if (cfg.show_quick_kpis === false || !kpis.length) {
@@ -392,12 +477,12 @@ function renderTimetableTab(data) {
 
   const bellByP = {};
   (data.bell_slots || []).forEach(b => {
-    if (b && b.period_no != null) bellByP[Number(b.period_no)] = { s: (b.start_time||"").slice(0,5), e: (b.end_time||"").slice(0,5) };
+    if (b && b.period_no != null) bellByP[Number(b.period_no)] = { s: (b.start || b.start_time || "").slice(0,5), e: (b.end || b.end_time || "").slice(0,5) };
   });
 
   const byDayP = {};
   slots.forEach(s => {
-    const dKey = (s.day_name || "").trim();
+    const dKey = (s.day_name || s.day || "").trim();
     const pNum = Number(s.period_no);
     byDayP[`${dKey}||${pNum}`] = { subj: s.subject_name || "-", tchr: s.teacher_name || "-", origP: pNum, swapped: false };
   });
@@ -411,9 +496,9 @@ function renderTimetableTab(data) {
   const seenSw = new Set();
   if (showBioToday && todayDay && days.includes(todayDay)) {
     swaps.forEach(sw => {
-      const p1 = Number(sw.period_1), p2 = Number(sw.period_2);
+      const p1 = Number(sw.from_period || sw.period_1), p2 = Number(sw.to_period || sw.period_2);
       if (!p1 || !p2 || p1 === p2) return;
-      const sig = `${Math.min(p1,p2)}-${Math.max(p1,p2)}-${sw.teacher_1_name||''}-${sw.teacher_2_name||''}`;
+      const sig = `${Math.min(p1,p2)}-${Math.max(p1,p2)}-${sw.teacher_name||sw.teacher_1_name||''}`;
       if (seenSw.has(sig)) return;
       seenSw.add(sig);
       const k1 = `${todayDay}||${p1}`, k2 = `${todayDay}||${p2}`;
@@ -433,7 +518,7 @@ function renderTimetableTab(data) {
   subs.forEach(sb => {
     const pn = Number(sb.period_no);
     if (!pn) return;
-    if ((sb.substitute_teacher_name || "").includes("انصراف") || (sb.status || "").includes("انصراف")) {
+    if ((sb.substitute_teacher_name || "").includes("انصراف") || (sb.status || "").includes("انصراف") || (sb.action || "").includes("انصراف")) {
       todayDismByP[pn] = { absent: sb.absent_teacher_name || "" };
     } else {
       todaySubByP[pn] = { sub: sb.substitute_teacher_name || "", absent: sb.absent_teacher_name || "" };
@@ -449,7 +534,7 @@ function renderTimetableTab(data) {
   }
   if (showBioToday && (swaps.length || Object.keys(todaySubByP).length)) {
     const items = [];
-    swaps.forEach(sw => items.push(`🔀 <b>تبديل:</b> ح${sw.period_1} (${escHtml(sw.subject_1)}) ⇄ ح${sw.period_2} (${escHtml(sw.subject_2)} / أ. ${escHtml(sw.teacher_2_name)})`));
+    swaps.forEach(sw => items.push(sw.from_period ? `🔀 <b>تبديل:</b> ${escHtml(sw.subject_name || "")} من الحصة ${sw.from_period} إلى الحصة ${sw.to_period}${sw.teacher_name ? ` (أ. ${escHtml(sw.teacher_name)})` : ""}` : `🔀 <b>تبديل:</b> ح${sw.period_1} (${escHtml(sw.subject_1)}) ⇄ ح${sw.period_2} (${escHtml(sw.subject_2)} / أ. ${escHtml(sw.teacher_2_name)})`));
     Object.entries(todaySubByP).forEach(([pn, info]) => {
       items.push(`🔄 <b>إشغال (الحصة ${pLabels[pn] || pn}):</b> أ. ${escHtml(info.sub)} (بدل أ. ${escHtml(info.absent)})`);
     });
@@ -489,6 +574,13 @@ function renderTabContent() {
   const d = PORTAL_DATA;
   if (!d) return;
   const cfg = d.config || {};
+  const closed = (window._CLOSED_SECS || {})[ACTIVE_TAB];
+  if (closed) {
+    const fr = closed.from ? `من <b dir="ltr">${escHtml(closed.from)}</b>` : "";
+    const to = closed.to ? ` إلى <b dir="ltr">${escHtml(closed.to)}</b>` : "";
+    el.innerHTML = `<div class="alert alert-info">🔒 هذا القسم غير متاح حالياً${(fr || to) ? ` — فترة العرض المحددة من إدارة المدرسة: ${fr}${to}` : ""}.</div>`;
+    return;
+  }
   if (ACTIVE_TAB === "timetable") {
     el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);font-size:19px;">📅 جدول الحصص الأسبوعي</h3>` + renderTimetableTab(d);
   } else if (ACTIVE_TAB === "grades") {
@@ -502,7 +594,18 @@ function renderTabContent() {
       if (showAj) base.push(a.recorded_in_ajyal ? "✅ مرصود بأجيال" : "🏫 مدرسي فقط");
       return base;
     });
-    el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);font-size:19px;">📋 الغياب اليومي</h3>` + renderSimpleTable(hdrs, rows, "✅ لا توجد أيام غياب مسجلة.");
+    const sm = d.absence_summary;
+    let smHtml = "";
+    if (sm) {
+      const lim = sm.limit_days;
+      const warnCls = (v) => (lim && v >= lim) ? "alert-err" : ((lim && v >= lim * 0.7) ? "alert-warn" : "alert-ok");
+      smHtml = `<div class="kpis">
+        <div class="kpi"><div class="kt">🏛️ غياب أجيال (الرسمي)</div><div class="kv">${sm.ajyal_days}</div><div class="kt">بعذر: ${sm.ajyal_excused} • بدون: ${sm.ajyal_unexcused}</div></div>
+        <div class="kpi"><div class="kt">🏫 الغياب المدرسي</div><div class="kv">${sm.school_days}</div></div>
+        ${lim ? `<div class="kpi"><div class="kt">⚖️ الحد المسموح</div><div class="kv">${lim}</div><div class="kt">يوماً</div></div>` : ""}
+      </div>` + (lim ? `<div class="alert ${warnCls(Math.max(sm.ajyal_days, sm.school_days))}">المتبقي قبل بلوغ الحد: <b>${Math.max(0, lim - Math.max(sm.ajyal_days, sm.school_days))}</b> يوماً.</div>` : "");
+    }
+    el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);font-size:19px;">📋 الغياب</h3>` + smHtml + renderSimpleTable(hdrs, rows, "✅ لا توجد أيام غياب مسجلة.");
   } else if (ACTIVE_TAB === "tardiness") {
     const rows = (d.tardiness || []).map((t,i) => [i+1, `<span dir="ltr">${escHtml((t.date_time||"").slice(0,16))}</span>`, escHtml(t.reason), escHtml((t.notes||"").replace("[تمت الطباعة]","").trim() || "-")]);
     el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);font-size:19px;">⏰ التأخير الصباحي</h3>` + renderSimpleTable(["م","التاريخ والوقت","السبب","ملاحظات"], rows, "✅ لا توجد حالات تأخير صباحي.");
