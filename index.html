@@ -362,7 +362,19 @@ function logoutPortal() {
   backToNid();
 }
 
+let SP_LAST_SYNC = Date.now();
+async function spSilentRefresh() {
+  if (!CUR_NID || !CUR_PIN || window.__EDUFLOW_PREVIEW_PAYLOAD__) return;
+  try {
+    const r = await callRpc("student_portal_login_pin", { p_national_id: CUR_NID, p_pin: CUR_PIN });
+    SP_LAST_SYNC = Date.now();
+    if (r && r.ok) openDashboard(r);
+  } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - SP_LAST_SYNC > 60000) spSilentRefresh(); });
+setInterval(() => { if (document.visibilityState === "visible" && Date.now() - SP_LAST_SYNC > 5 * 60000) spSilentRefresh(); }, 60000);
 function openDashboard(data) {
+  SP_LAST_SYNC = Date.now();
   PORTAL_DATA = data;
   const cfg = data.config || {};
   const stu = data.student || {};
