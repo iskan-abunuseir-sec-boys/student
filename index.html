@@ -114,8 +114,8 @@ tbody tr:nth-child(even) td{background:var(--row-alt);}
     <div id="authMsg"></div>
 
     <div id="stepNid">
-      <label for="inNid">🆔 الرقم الوطني للطالب:</label>
-      <input id="inNid" type="tel" inputmode="numeric" maxlength="12" placeholder="أدخل الرقم الوطني (10 أرقام)..." autocomplete="off">
+      <label for="inNid">🆔 الرقم الوطني أو الشخصي للطالب:</label>
+      <input id="inNid" type="tel" inputmode="numeric" maxlength="12" placeholder="الرقم الوطني أو الشخصي..." autocomplete="off">
       <button type="button" class="btn btn-full" id="btnCheckNid" onclick="checkAccount()">متابعة الدخول ⬅️</button>
     </div>
 
@@ -145,12 +145,16 @@ tbody tr:nth-child(even) td{background:var(--row-alt);}
     </div>
 
     <div id="stepRecover" class="hidden">
-      <div class="alert alert-info">🔑 ستصل كلمة مرور مؤقتة جديدة إلى حساب ولي الأمر في ديسكورد بعد التحقق من تاريخ الميلاد.</div>
+      <div class="alert alert-info">🔑 ستصل كلمة مرور مؤقتة جديدة إلى حساب ولي الأمر في ديسكورد بعد التحقق من الرقم الوطني/الشخصي وتاريخ الميلاد.</div>
       <label>🎂 تاريخ ميلاد الطالب:</label>
       <div class="bdate-grid">
         <select id="rcDay"></select>
         <select id="rcMonth"></select>
         <select id="rcYear"></select>
+      </div>
+      <div id="rcPhoneBox" class="hidden">
+        <label for="rcPhone4">📱 آخر 4 أرقام من هاتف ولي الأمر المسجّل في المدرسة:</label>
+        <input id="rcPhone4" type="tel" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
       </div>
       <button type="button" class="btn btn-full" id="btnRecover" onclick="requestRecovery()">📨 إرسال كلمة مرور جديدة إلى ديسكورد</button>
       <button type="button" class="btn btn-outline btn-full" onclick="backToPinStep()">↩️ رجوع</button>
@@ -224,8 +228,16 @@ initBirthDateSelectors();
   document.getElementById("rcYear").innerHTML = document.getElementById("bdYear").innerHTML;
 })();
 let CUR_PIN = "";
-function showRecover() {
+let REC = { phone4: false, v2: true };
+async function showRecover() {
   showMsg("");
+  REC = { phone4: false, v2: true };
+  document.getElementById("rcPhone4").value = "";
+  try {
+    const q = await callRpc("portal_recovery_requirements", { p_portal: "student", p_identifier: CUR_NID });
+    if (q && q.ok) REC.phone4 = !!q.need_phone4; else if (q && q.message) showMsg(escHtml(q.message), "alert-err");
+  } catch (e) { REC.v2 = false; }
+  document.getElementById("rcPhoneBox").classList.toggle("hidden", !REC.phone4);
   document.getElementById("stepPin").classList.add("hidden");
   document.getElementById("stepRecover").classList.remove("hidden");
 }
@@ -237,10 +249,14 @@ function backToPinStep() {
 async function requestRecovery() {
   const d = document.getElementById("rcDay").value, m = document.getElementById("rcMonth").value, y = document.getElementById("rcYear").value;
   if (!d || !m || !y) { showMsg("⚠️ يرجى اختيار اليوم والشهر والسنة."); return; }
+  const ph = toEngDigits(document.getElementById("rcPhone4").value).replace(/\D/g, "");
+  if (REC.phone4 && ph.length !== 4) { showMsg("⚠️ أدخل آخر 4 أرقام من هاتف ولي الأمر."); return; }
   const btn = document.getElementById("btnRecover");
   btn.disabled = true;
   try {
-    const r = await callRpc("portal_request_pin_recovery", { p_portal: "student", p_identifier: CUR_NID, p_birth_date: `${y}-${m}-${d}` });
+    const r = REC.v2
+      ? await callRpc("portal_request_pin_recovery_v2", { p_portal: "student", p_identifier: CUR_NID, p_second: "", p_birth_date: `${y}-${m}-${d}`, p_phone4: ph })
+      : await callRpc("portal_request_pin_recovery", { p_portal: "student", p_identifier: CUR_NID, p_birth_date: `${y}-${m}-${d}` });
     showMsg(escHtml(r.message || ""), r.ok ? "alert-ok" : "alert-err");
     if (r.ok) backToPinStepKeepMsg();
   } catch (e) { showMsg("❌ " + escHtml(e.message)); }
@@ -351,7 +367,7 @@ async function loginWithPin() {
 
 function logoutPortal() {
   if (window.__EDUFLOW_PREVIEW_MODE__) return;
-  PORTAL_DATA = null; CUR_NID = "";
+  PORTAL_DATA = null; CUR_NID = ""; _EXAMS = null;
   document.getElementById("portalSection").classList.add("hidden");
   document.getElementById("btnLogout").classList.add("hidden");
   document.getElementById("btnPrint").classList.add("hidden");
@@ -431,9 +447,10 @@ function openDashboard(data) {
     ["departures", "🚪 المغادرات", () => ({ t: "🚪 المغادرات", v: (data.departures || []).length })],
     ["behaviors", "⚠️ السلوكيات", () => ({ t: "⚠️ السلوكيات", v: (data.behaviors || []).length })]
   ];
+  if (cfg.show_exams !== false) SECS.splice(1, 0, ["exams", "📝 الامتحانات", null]);  // v89
   window._CLOSED_SECS = {};
   SECS.forEach(([id, label, kf]) => {
-    const st = SS[id] || { enabled: legacyOn[id], open: legacyOn[id] };
+    const st = SS[id] || { enabled: (id === "exams" ? true : legacyOn[id]), open: (id === "exams" ? true : legacyOn[id]) };
     if (st.open) { tabs.push({ id, label }); if (kf) kpis.push(kf()); }
     else if (st.enabled && cfg.show_closed_sections_notice !== false) {
       tabs.push({ id, label: label + " 🔒" });
@@ -593,6 +610,11 @@ function renderTabContent() {
     el.innerHTML = `<div class="alert alert-info">🔒 هذا القسم غير متاح حالياً${(fr || to) ? ` — فترة العرض المحددة من إدارة المدرسة: ${fr}${to}` : ""}.</div>`;
     return;
   }
+  if (ACTIVE_TAB === "exams") {
+    el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);font-size:19px;">📝 جدول امتحاناتي</h3><div id="exBox"><div class="alert alert-info">⏳ جاري التحميل...</div></div>`;
+    loadStudentExams();
+    return;
+  }
   if (ACTIVE_TAB === "timetable") {
     el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);font-size:19px;">📅 جدول الحصص الأسبوعي</h3>` + renderTimetableTab(d);
   } else if (ACTIVE_TAB === "grades") {
@@ -631,6 +653,31 @@ function renderTabContent() {
     });
     el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);font-size:19px;">⚠️ السلوكيات</h3>` + renderSimpleTable(["م","التاريخ","الملاحظة / السلوك","الإجراء","الحالة","ملاحظات"], rows, "🌟 لا توجد مخالفات سلوكية مسجلة.");
   }
+}
+
+/* v89: امتحانات الطالب — جدوله حسب شعبته + قاعته ومقعده */
+let _EXAMS = null;
+async function loadStudentExams() {
+  const box = document.getElementById("exBox");
+  if (!box) return;
+  if (window.__EDUFLOW_PREVIEW_PAYLOAD__ || !CUR_PIN) { box.innerHTML = `<div class="alert alert-info">معاينة: يظهر هنا جدول امتحانات الطالب وقاعته ومقعده.</div>`; return; }
+  try {
+    if (!_EXAMS) _EXAMS = await callRpc("student_portal_my_exams", { p_national_id: CUR_NID, p_pin: CUR_PIN });
+    const r = _EXAMS || {};
+    if (!r.ok) { box.innerHTML = `<div class="alert alert-err">${escHtml(r.message || "تعذّر التحميل")}</div>`; _EXAMS = null; return; }
+    const rows = r.rows || [];
+    if (!rows.length) { box.innerHTML = `<div class="alert alert-info">ℹ️ لا يوجد جدول امتحانات منشور لشعبتك حالياً.</div>`; return; }
+    const today = new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
+    const ses = (r.sessions || []).map(x => escHtml(x.name)).join("، ");
+    const seat = r.seat ? `<div class="alert alert-ok" style="font-size:18px;">🪑 قاعتك: <b>${escHtml(r.seat.hall)}</b> — رقم مقعدك: <b>${escHtml(r.seat.seat)}</b></div>` : "";
+    const trs = rows.map(x => [escHtml(x.day), `<span dir="ltr">${escHtml(x.date)}</span>`, String(x.slot) === "2" ? "الثانية" : "الأولى",
+      `<span dir="ltr">${escHtml(x.start)}</span>`, `<b>${escHtml(x.subject)}</b>`, x.minutes ? `${escHtml(x.minutes)} دقيقة` : "-"]);
+    box.innerHTML = (ses ? `<div class="alert alert-info">📚 ${ses}</div>` : "") + seat
+      + renderSimpleTable(["اليوم", "التاريخ", "الجلسة", "الوقت", "المادة", "المدة"], trs, "")
+      + (r.updated ? `<div style="color:var(--muted);font-size:13px;margin-top:6px;">آخر تحديث: <span dir="ltr">${escHtml(r.updated)}</span></div>` : "");
+    const tb = box.querySelectorAll("tbody tr");
+    rows.forEach((x, i) => { if (x.date === today && tb[i]) tb[i].style.cssText = "background:rgba(250,204,21,.28);font-weight:900;"; });
+  } catch (e) { box.innerHTML = `<div class="alert alert-err">❌ ${escHtml(e.message)}</div>`; _EXAMS = null; }
 }
 
 document.getElementById("inNid").addEventListener("keydown", e => { if (e.key === "Enter") checkAccount(); });
