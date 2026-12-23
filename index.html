@@ -185,9 +185,26 @@ tbody tr:nth-child(even) td{background:var(--row-alt);}
     <div class="card" id="tabContent"></div>
   </div>
 
+<div class="no-print" style="text-align:center;margin:10px 0 0;"><button type="button" onclick="efShowPrivacy()" style="background:none;border:1.5px solid currentColor;border-radius:10px;padding:5px 14px;font-weight:900;font-size:14px;cursor:pointer;color:inherit;opacity:.9;">🔒 الخصوصية وحماية البيانات</button></div>
+<div id="efPrivacyBox" class="no-print" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.62);align-items:center;justify-content:center;padding:14px;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#ffffff;color:#0f172a;max-width:640px;width:100%;max-height:86vh;overflow:auto;border-radius:16px;border:3px solid #1e3a8a;padding:16px 20px;direction:rtl;text-align:right;line-height:1.9;font-size:15.5px;">
+    <div style="font-size:20px;font-weight:900;color:#1e3a8a;margin-bottom:6px;">🔒 إشعار الخصوصية وحماية البيانات</div>
+    <div><b id="efPrivSchool">المدرسة</b> مسؤولة عن البيانات المعروضة في هذه البوابة، وتعالجها وفق قانون حماية البيانات الشخصية الأردني رقم (24) لسنة 2023.</div>
+    <div style="margin-top:6px;"><b>ما البيانات؟</b> بيانات التعريف المدرسية، والحضور والغياب والتأخير، والعلامات والامتحانات، والسلوك، وجداول الحصص، وأرقام التواصل.</div>
+    <div><b>لماذا؟</b> لتسيير العملية التعليمية والإدارية ومتابعة الطالب والتواصل مع ولي الأمر فقط، ولا تُستعمل لأي غرض تجاري ولا تُباع.</div>
+    <div><b>من يراها؟</b> صاحب الحساب نفسه، والمخوَّلون من كادر المدرسة حسب صلاحياتهم، والجهات الرسمية المختصة عند الطلب القانوني.</div>
+    <div><b>الحماية:</b> اتصال مشفَّر، ورمز دخول خاص بكل حساب يُحفظ مُجزّأً (Hash) لا يُقرأ، ونسخ احتياطية محمية، وسجل تدقيق للعمليات الحساسة.</div>
+    <div><b>مدة الحفظ:</b> طوال فترة الدراسة أو العمل في المدرسة، ثم تُؤرشف أو تُحذف وفق تعليمات وزارة التربية والتعليم.</div>
+    <div><b>حقوقك:</b> الاطلاع على بياناتك وطلب تصحيح الخطأ منها عبر إدارة المدرسة. لا تشارك رمز دخولك مع أحد، وأبلغ المدرسة فوراً إن اشتبهت بدخول غيرك إلى حسابك.</div>
+    <div style="text-align:center;margin-top:12px;"><button type="button" onclick="document.getElementById('efPrivacyBox').style.display='none'" style="background:#1e3a8a;color:#fff;border:none;border-radius:10px;padding:7px 26px;font-weight:900;font-size:16px;cursor:pointer;">✔️ فهمت</button></div>
+  </div>
+</div>
+<script>
+function efShowPrivacy(){try{var h=document.getElementById("hdrSchool");var s=document.getElementById("efPrivSchool");if(h&&s&&h.textContent.trim()&&h.textContent.indexOf("__")<0)s.textContent=h.textContent.trim();}catch(e){}document.getElementById("efPrivacyBox").style.display="flex";}
+</script>
   <div class="footer">
     <div><b>EduFlow | Integrated School ERP System</b></div>
-    <div>برمجة وإشراف: الدكتور عمّار القواقنة | Programmed &amp; Supervised by: Dr. Ammar Al-Qwaqneh</div>
+    <div>فكرة وتصميم وبرمجة وإشراف: الدكتور عمّار إبراهيم القواقنة | Concept, Design, Programming &amp; Supervision: Dr. Ammar Ibrahim Alqwaqneh</div>
     <div dir="ltr">© 2026 Copyright. All Rights Reserved</div>
   </div>
 </div>
@@ -367,7 +384,7 @@ async function loginWithPin() {
 
 function logoutPortal() {
   if (window.__EDUFLOW_PREVIEW_MODE__) return;
-  PORTAL_DATA = null; CUR_NID = ""; _EXAMS = null;
+  PORTAL_DATA = null; CUR_NID = ""; _EXAMS = null; _SP_PHASE = null; _SP_BELLS = null;
   document.getElementById("portalSection").classList.add("hidden");
   document.getElementById("btnLogout").classList.add("hidden");
   document.getElementById("btnPrint").classList.add("hidden");
@@ -448,9 +465,11 @@ function openDashboard(data) {
     ["behaviors", "⚠️ السلوكيات", () => ({ t: "⚠️ السلوكيات", v: (data.behaviors || []).length })]
   ];
   if (cfg.show_exams !== false) SECS.splice(1, 0, ["exams", "📝 الامتحانات", null]);  // v89
+  if (cfg.show_bell_times !== false) SECS.splice(1, 0, ["bells", "⏰ مواقيت الحصص", null]);  // v98
   window._CLOSED_SECS = {};
   SECS.forEach(([id, label, kf]) => {
-    const st = SS[id] || { enabled: (id === "exams" ? true : legacyOn[id]), open: (id === "exams" ? true : legacyOn[id]) };
+    const _always = (id === "exams" || id === "bells");
+    const st = SS[id] || { enabled: (_always ? true : legacyOn[id]), open: (_always ? true : legacyOn[id]) };
     if (st.open) { tabs.push({ id, label }); if (kf) kpis.push(kf()); }
     else if (st.enabled && cfg.show_closed_sections_notice !== false) {
       tabs.push({ id, label: label + " 🔒" });
@@ -476,6 +495,7 @@ function openDashboard(data) {
   ACTIVE_TAB = tabs[0].id;
   renderTabs(tabs);
   renderTabContent();
+  spLoadExamsAndPhase();  // v97
 }
 
 function renderTabs(tabs) {
@@ -610,13 +630,24 @@ function renderTabContent() {
     el.innerHTML = `<div class="alert alert-info">🔒 هذا القسم غير متاح حالياً${(fr || to) ? ` — فترة العرض المحددة من إدارة المدرسة: ${fr}${to}` : ""}.</div>`;
     return;
   }
+  if (ACTIVE_TAB === "bells") {  // v98
+    el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);font-size:19px;">⏰ مواقيت الحصص والاستراحات</h3><div id="bellBox"><div class="alert alert-info">⏳ جاري التحميل...</div></div>`;
+    spLoadBells();
+    return;
+  }
   if (ACTIVE_TAB === "exams") {
     el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);font-size:19px;">📝 جدول امتحاناتي</h3><div id="exBox"><div class="alert alert-info">⏳ جاري التحميل...</div></div>`;
     loadStudentExams();
     return;
   }
   if (ACTIVE_TAB === "timetable") {
-    el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);font-size:19px;">📅 جدول الحصص الأسبوعي</h3>` + renderTimetableTab(d);
+    // v97: الامتحانات النهائية — يختفي جدول الحصص ويظهر امتحان اليوم وحده؛ الشهرية — تظهر تحت جدول الحصص
+    if (_SP_PHASE && _SP_PHASE.suspend) {
+      const ex = spExamTodayHtml(true);
+      el.innerHTML = `<div class="alert alert-warn" style="font-size:17px;">⏸️ <b>${escHtml(_SP_PHASE.title || "لا حصص اليوم")}</b>${_SP_PHASE.sub ? " — " + escHtml(_SP_PHASE.sub) : ""}<br>جدول الحصص متوقف في هذه المرحلة.</div>` + ex;
+    } else {
+      el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);font-size:19px;">📅 جدول الحصص الأسبوعي</h3>` + renderTimetableTab(d) + spExamTodayHtml(false);
+    }
   } else if (ACTIVE_TAB === "grades") {
     const rows = (d.grades || []).map(g => [escHtml(g.subject_name), escHtml(g.semester), g.midterm_score ?? "-", g.participation_score ?? "-", g.final_score ?? "-", `<b>${g.total_score ?? "-"}</b>`]);
     el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);font-size:19px;">📝 العلامات</h3>` + renderSimpleTable(["المبحث","الفصل","النصفي","المشاركة","النهائي","المجموع"], rows, "لا توجد علامات منشورة بعد.");
@@ -654,6 +685,74 @@ function renderTabContent() {
     el.innerHTML = `<h3 style="margin-top:0;color:var(--primary);font-size:19px;">⚠️ السلوكيات</h3>` + renderSimpleTable(["م","التاريخ","الملاحظة / السلوك","الإجراء","الحالة","ملاحظات"], rows, "🌟 لا توجد مخالفات سلوكية مسجلة.");
   }
 }
+
+/* v98: مواقيت الحصص في بوابة الطالب */
+let _SP_BELLS = null;
+async function spLoadBells() {
+  const box = document.getElementById("bellBox");
+  if (!box) return;
+  if (window.__EDUFLOW_PREVIEW_PAYLOAD__ || !CUR_PIN) { box.innerHTML = `<div class="alert alert-info">معاينة: تظهر هنا مواقيت الحصص والاستراحات.</div>`; return; }
+  try {
+    if (!_SP_BELLS) _SP_BELLS = await callRpc("portal_bell_times", {});
+    const r = _SP_BELLS || {};
+    if (!r.ok || !(r.rows || []).length) { box.innerHTML = `<div class="alert alert-info">ℹ️ لم تُنشر مواقيت الحصص بعد.</div>`; return; }
+    const now = spJoNow();
+    const trs = r.rows.map(x => {
+      const live = now.m >= spHm(x.s) && now.m < spHm(x.e), brk = x.t !== "p";
+      const sty = live ? ' style="background:rgba(34,197,94,.25);font-weight:900;"' : (brk ? ' style="background:rgba(148,163,184,.16);font-style:italic;"' : "");
+      return `<tr${sty}><td>${brk ? escHtml(x.label) : "<b>" + escHtml(x.label) + "</b>"}${live ? " 🟢" : ""}</td><td dir="ltr">${escHtml(x.s)}</td><td dir="ltr">${escHtml(x.e)}</td><td>${escHtml(String(x.m))} د</td></tr>`;
+    }).join("");
+    box.innerHTML = `<div class="alert alert-info">📋 ${escHtml(r.name || "")}</div><div class="tbl-wrap"><table><thead><tr><th>الحصة</th><th>من</th><th>إلى</th><th>المدة</th></tr></thead><tbody>${trs}</tbody></table></div>${r.note ? `<div class="alert alert-info" style="margin-top:8px;">${escHtml(r.note)}</div>` : ""}`;
+  } catch (e) { box.innerHTML = `<div class="alert alert-err">❌ ${escHtml(e.message)}</div>`; _SP_BELLS = null; }
+}
+
+/* v97: «امتحان اليوم» في بوابة الطالب — مرحلة الدوام + امتحانات اليوم أو أقرب يوم امتحان */
+let _SP_PHASE = null;
+function spJoNow() { const j = new Date(Date.now() + 3 * 3600000); return { d: j.toISOString().slice(0, 10), m: j.getUTCHours() * 60 + j.getUTCMinutes() }; }
+function spHm(t) { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || "")); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+function spExamStatus(x, nowM) {
+  const s = spHm(x.start), dur = parseInt(x.minutes, 10) || 0;
+  if (s == null) return "—";
+  if (nowM < s) { const r = s - nowM; return `⏳ يبدأ بعد ${r >= 60 ? Math.floor(r / 60) + " س " + (r % 60) + " د" : r + " د"}`; }
+  if (dur && nowM < s + dur) return `🟢 جارٍ الآن — متبقٍ ${s + dur - nowM} د`;
+  return "✅ انتهى";
+}
+function spExamTodayHtml(finalMode) {
+  const r = _EXAMS;
+  if (!r || !r.ok || r.hidden) return finalMode ? `<div class="alert alert-info">ℹ️ لا توجد امتحانات منشورة لشعبتك.</div>` : "";
+  const rows = (r.rows || []).slice().sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  const now = spJoNow();
+  let list = rows.filter(x => x.date === now.d), isToday = true;
+  if (!list.length) {
+    const nxt = rows.find(x => x.date > now.d);
+    if (!nxt) return finalMode ? `<div class="alert alert-ok">✅ لا امتحانات متبقية لك.</div>` : "";
+    list = rows.filter(x => x.date === nxt.date); isToday = false;
+  }
+  const sn = [...new Set(list.map(x => x.sn).filter(Boolean))].join("، ");
+  const head = isToday ? "📝 امتحاناتي اليوم" : `📝 أقرب امتحان لي — ${escHtml(list[0].day || "")} <span dir="ltr">${escHtml(list[0].date)}</span>`;
+  const seat = r.seat ? `<div class="alert alert-ok" style="font-size:17px;">🪑 قاعتك: <b>${escHtml(r.seat.hall)}</b> — رقم مقعدك: <b>${escHtml(r.seat.seat)}</b></div>` : "";
+  const trs = list.map(x => {
+    const st = isToday ? spExamStatus(x, now.m) : "—";
+    const live = st.indexOf("🟢") === 0;
+    return `<tr${live ? ' style="background:rgba(34,197,94,.22);font-weight:900;"' : ""}><td>${String(x.slot) === "2" ? "الثانية" : "الأولى"}</td><td><b>${escHtml(x.subject)}</b></td><td dir="ltr">${escHtml(x.start)}</td><td>${x.minutes ? escHtml(x.minutes) + " د" : "-"}</td><td>${st}</td></tr>`;
+  }).join("");
+  return `<div style="margin-top:16px;"><h3 style="margin:0 0 8px;color:var(--primary);font-size:19px;">${head}${sn ? ` <span style="font-size:14px;color:var(--muted);">(${escHtml(sn)})</span>` : ""}</h3>${seat}`
+    + `<div class="tbl-wrap"><table><thead><tr><th>الجلسة</th><th>المادة</th><th>البداية</th><th>المدة</th><th>الحالة الآن</th></tr></thead><tbody>${trs}</tbody></table></div></div>`;
+}
+async function spLoadExamsAndPhase() {
+  if (window.__EDUFLOW_PREVIEW_PAYLOAD__ || !CUR_PIN) return;
+  const cfg = (PORTAL_DATA && PORTAL_DATA.config) || {};
+  try { const ph = await callRpc("portal_school_phase", {}); if (ph && ph.ok) _SP_PHASE = ph; } catch (e) { }
+  if (cfg.show_exams !== false && !_EXAMS) {
+    try { const r = await callRpc("student_portal_my_exams", { p_national_id: CUR_NID, p_pin: CUR_PIN }); if (r && r.ok) _EXAMS = r; } catch (e) { }
+  }
+  if (_SP_PHASE && _SP_PHASE.suspend && window._PORTAL_TABS) {
+    const t = window._PORTAL_TABS.find(x => x.id === "timetable");
+    if (t && t.label.indexOf("🔒") < 0) { t.label = "📝 امتحان اليوم"; renderTabs(window._PORTAL_TABS); }
+  }
+  if (ACTIVE_TAB === "timetable") renderTabContent();
+}
+setInterval(() => { if (PORTAL_DATA && ACTIVE_TAB === "timetable" && _EXAMS) renderTabContent(); }, 60000);
 
 /* v89: امتحانات الطالب — جدوله حسب شعبته + قاعته ومقعده */
 let _EXAMS = null;
